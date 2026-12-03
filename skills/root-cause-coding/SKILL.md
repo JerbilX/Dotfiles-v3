@@ -33,3 +33,10 @@ Estándares de implementación para mantener código limpio, fallos explícitos 
 - **Prohibido relajar tests:** No debilitar aserciones, saltear casos ni adaptar expectativas de tests para que pasen frente a un comportamiento roto.
 - **Diagnóstico obligatorio antes de editar:** Todo bugfix o ajuste ante un fallo debe seguir la cadena explícita:
   `síntoma → causa raíz → fix en el origen`
+
+## 4. Higiene en Refactors y Limpiezas
+
+- **Barrido transversal:** Al eliminar o refactorizar un patrón, buscar todas sus ocurrencias en el repo y resolverlas en una sola pasada.
+- **Ciclo completo de estado (`write + read`):** Verificar escritura **y** consumo de todo flag, caché o dato auxiliar para evitar estado muerto.
+- **Trazado de flujos y UI:** Al modificar hooks/listeners o tamaños dinámicos, verificar que no haya refrescos duplicados ni solapamiento de controles.
+- **Criterio de corte:** Priorizar bugs latentes, código muerto y duplicación perceptible; evitar micro-optimizaciones salvo en *hot paths* medidos.
