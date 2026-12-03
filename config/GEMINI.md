@@ -9,11 +9,6 @@
 - **Modularidad y Separación de Responsabilidades:** Mantener bajo acoplamiento y alta cohesión entre datos/estado, lógica de dominio y presentación/UI.
 - **Verificación Automatizada Primero:** Validar todo cambio con las herramientas del workspace (tests unitarios, linters o scripts) antes de abrir PR o dar una tarea por terminada.
 - **Craft de Código (`root-cause-coding`):** Activar el skill `root-cause-coding` al escribir, refactorizar o debuggear código (no activar en consultas `N0` ni refinamiento de backlog).
-- **Higiene en Refactors y Limpiezas:**
-  - **Barrido transversal:** Al eliminar o refactorizar un patrón, buscar todas sus ocurrencias en el repo y resolverlas en una sola pasada.
-  - **Ciclo completo de estado (`write + read`):** Verificar escritura **y** consumo de todo flag, caché o dato auxiliar para evitar estado muerto.
-  - **Trazado de flujos y UI:** Al modificar hooks/listeners o tamaños dinámicos, verificar que no haya refrescos duplicados ni solapamiento de controles.
-  - **Criterio de corte:** Priorizar bugs latentes, código muerto y duplicación perceptible; evitar micro-optimizaciones salvo en *hot paths* medidos.
 
 ## 3. Gobernanza de Decisiones (`adr-manager`)
 - Documentar en `docs/adr/` mediante el skill `adr-manager` decisiones de arquitectura, persistencia/estado, librerías/protocolos y contratos entre módulos (no bugfixes ni refactors locales).
