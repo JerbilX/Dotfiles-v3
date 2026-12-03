@@ -90,12 +90,12 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
 ### Paso 4: Desarrollo y Verificación Local
 - Implementar los cambios utilizando las herramientas nativas de archivos (`edit_file` para archivos existentes).
 - Si se implementó un ADR, incluir el comentario de trazabilidad (`-- Ref: docs/adr/NNNN-...` en Lua o `# Ref: docs/adr/NNNN-...` en Python) y asegurar que su estado esté en `status: accepted`.
-- Ejecutar el entrypoint estándar de verificación del proyecto en orden de prioridad:
+- Ejecutar el entrypoint estándar de verificación del proyecto **después de la última edición** en orden de prioridad:
   1. `./scripts/check.sh`
   2. `make check`
   3. `./build.sh check`
   4. Runners nativos / linters del proyecto (`pytest`, `luajit tests/run.lua`, linters MCP, etc.)
-  y confirmar que todas las comprobaciones pasen sin errores.
+  y confirmar con la salida real observada que todas las comprobaciones pasen sin errores (prohibido dar una verificación por aprobada sin salida real observada tras el último cambio).
 
 ### Paso 5: Commit Atómico y Push
 1. Agregar explícitamente los archivos modificados (evitar `git add .` a ciegas para no subir archivos residuales):
@@ -118,7 +118,7 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
    - [Detalle conciso de lo implementado]
 
    ### Verificación
-   - [Tests / Linters ejecutados]
+   - `<comando exacto>`: exit `<code>` — <conteo/resumen real de tests o linters>
 
    Closes #<id>
    ```
