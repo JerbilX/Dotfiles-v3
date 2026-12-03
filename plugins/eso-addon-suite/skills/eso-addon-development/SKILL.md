@@ -67,8 +67,8 @@ El servidor MCP indexa la documentación oficial (`ESOUIDocumentation.txt`), el 
   * Puedes utilizar libremente todas las herramientas del MCP necesarias cuando cada llamada aporte información válida al flujo (buscar API -> inspeccionar fuente -> validar con linter).
   * Sin embargo, si realizas **3 búsquedas consecutivas sin éxito** intentando encontrar una función, evento o símbolo que no aparece en el índice, **detente y consulta al usuario** en lugar de adivinar firmas o entrar en un bucle de pruebas ciegas.
   * **Prohibido inventar APIs:** Nunca asumas que existe una función `Get*`/`Set*` o evento `EVENT_*` sin verificar su firma en el MCP.
-* **Validación Obligatoria Post-Edición y Empaquetado Único:**
-  * Tras crear o modificar archivos `.lua` o `.xml`, ejecuta `eso_validate_addon` (o `eso_lint_code` / `eso_lint_xml`) y la suite de pruebas directamente con **`luajit tests/run.lua`** (no pruebes `lua` antes si el entorno usa LuaJIT).
+* **Validación Obligatoria Post-Edición (Pasada Única) y Empaquetado:**
+  * Tras completar la edición final (evitando bucles repetidos de tests intermedios), ejecuta en una sola pasada `eso_validate_addon` (o `eso_lint_code` / `eso_lint_xml`), la suite de pruebas con **`luajit tests/run.lua`** (no pruebes `lua` antes si el entorno usa LuaJIT), `luacheck .` y `./scripts/check-esoui.sh` si el proyecto lo incluye.
   * En iteraciones de UI/UX donde el usuario está probando en vivo dentro del juego (`/reloadui`), aplica los cambios y pasa los tests primero para que el usuario valide in-game; ejecuta `eso_package_addon` una sola vez al cerrar/empaquetar la entrega.
 
 ---
@@ -82,7 +82,7 @@ Lee estos documentos cuando trabajes en la arquitectura del código, interfaz XM
 
 | Dominio | Contenido | Referencia |
 | :--- | :--- | :--- |
-| **Compliance ESOUI / Baertram** | Reglas obligatorias de código Lua (`eso-mcp-server`, cero guardas ESO, namespace local, `pcall`), localización (`$(language)`), AI Disclosure y checklist pre-PR/pre-release. | [references/esoui-baertram-compliance.md](references/esoui-baertram-compliance.md) |
+| **Compliance ESOUI / Baertram** | Reglas obligatorias de código Lua (`eso-mcp-server`, cero guardas ESO, namespace local, `pcall`, UI-first sin `SLASH_COMMANDS` por defecto), localización (`$(language)`), sincronización documental, commits/PRs en inglés y validación pre-PR en una pasada. | [references/esoui-baertram-compliance.md](references/esoui-baertram-compliance.md) |
 | **Arquitectura Lua y UI** | Aislamiento de namespace (`_G`), ciclo `EVENT_ADD_ON_LOADED`, `SavedVariables`, `ZO_PreHook`/`ZO_PostHook`, rendimiento/GC, centralización en `Constants.lua` y jerarquía `CT_TOPLEVELCONTROL`. | [references/lua-architecture.md](references/lua-architecture.md) |
 | **Testing, Build y Empaquetado** | Layouts `root` y `Addon/<Name>/`, estándares ESOUI.com/Minion (`<AddonName>/`, `AddOnVersion`, `compatible.json`, BBCode, `readme.txt`, `AI Disclosure`, sin dependencias), `@BUILD_VERSION@`, `eso_package_addon`, arnés `tests/run.lua` y plantilla `esoui-compat-check.yml` (detección de nuevos parches/`APIVersion`). | [references/build-and-packaging.md](references/build-and-packaging.md) |
 | **Plantillas Reutilizables (CI/CD, Scripts y Docs)** | Punto de partida para nuevos addons o migraciones (`ci.yml`, `release.yml`, `check-esoui.sh`, `package.sh`, `bump-version.sh`, `.luacheckrc`, `readme.txt`, `esoui-description.bbcode`) con placeholders `<ADDON_NAME>`, `<ADDON_SUBDIR>` y `<ESOUI_ID>`. | [references/templates/](references/templates/) |

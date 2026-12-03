@@ -27,6 +27,10 @@ Aplica por igual a ambos layouts de repositorio del workspace:
    - Evitar envolver `string.format`, llamadas estándar de formateo o APIs de EsoUI en `pcall(` o `xpcall(`.
    - Solo se permite si existe una justificación técnica explícita documentada en la misma línea con `-- allow-pcall`.
 
+5. **Principio UI-first (sin `SLASH_COMMANDS` por defecto):**
+   - Priorizar siempre interfaz nativa, controles/paneles de configuración y `Keybinds`; evitar registrar `SLASH_COMMANDS` por defecto.
+   - Solo implementar y documentar comandos slash cuando exista un requerimiento explícito.
+
 ## 2. Localización y Manifiesto (`<AddonName>.txt` / `.addon`)
 
 - Mantener el manifiesto del addon cargando siempre el idioma base seguido del token dinámico `$(language)`:
@@ -46,15 +50,18 @@ Aplica por igual a ambos layouts de repositorio del workspace:
   - `readme.txt` (incluido dentro de `<AddonName>/` en el paquete `.zip` para ESOUI)
 - Mantener `compatible.json` sincronizado con la `APIVersion` del manifiesto cuando el proyecto o flujo de ESOUI/Minion lo requiera.
 - Detectar nuevos parches de ESO con la plantilla `esoui-compat-check.yml` (cron semanal que abre una Issue cuando `compatible.json` publica una `interface` mayor a `## APIVersion:`); nunca subir `APIVersion` sin ejecutar antes `eso_validate_addon`.
-- Documentar comandos slash (`SLASH_COMMANDS`) únicamente si el addon los expone; si prioriza keybinds o define reglas locales en `.agents/rules/release-and-docs.md` (como conservar `[SIZE="4"][COLOR="DarkRed"][B]Notice:[/B][/COLOR]` y omitir slash commands en BBCode), documentar solo keybinds.
+- **Sincronización documental en el mismo PR:** Al agregar, modificar o eliminar funcionalidades visibles, keybinds o módulos, actualizar en el mismo PR `README.md`, `README.*.md`, `docs/esoui-description.bbcode` y `readme.txt`, retirando términos obsoletos (`RETIRED_DOC_TERMS` si el proyecto usa `check-esoui.sh`).
+- **Documentación UI-first:** Documentar keybinds y flujos de interfaz nativa; omitir `SLASH_COMMANDS` salvo que exista requerimiento explícito (conservando marcas requeridas en BBCode como `[SIZE="4"][COLOR="DarkRed"][B]Notice:[/B][/COLOR]` si aplica).
+- **Commits y PRs en inglés:** Redactar los títulos de commits y Pull Requests en repositorios de addons ESO en **inglés** (Conventional Commits) para mantener compatibilidad con changelogs automáticos de ESOUI y GitHub.
 
 ## 4. Checklist Obligatorio Pre-PR, Pre-Release y en `pr-reviewer`
 
-Antes de abrir cualquier Pull Request hacia `dev`, promover una versión estable a `main` o aprobar una auditoría `pr-reviewer`:
+Antes de abrir cualquier Pull Request hacia `dev`, promover una versión estable a `main` o aprobar una auditoría `pr-reviewer`, ejecutar la validación en **una sola pasada tras la edición final** (evitando bucles repetidos de tests intermedios):
 
 - [ ] `luajit tests/run.lua` pasa con 0 fallos.
-- [ ] Si el proyecto cuenta con script de validación/empaquetado (`./scripts/check-esoui.sh` y/o `./scripts/package.sh`), ejecutarlo y confirmar que pase todas las comprobaciones (guardas ESO, `pcall`, referencias locales al namespace, manifiesto, `AI Disclosure`, formato BBCode y generación del `.zip`).
 - [ ] `luacheck .` pasa con 0 errores y 0 advertencias (verificado localmente si está instalado y/o en CI).
+- [ ] Si el proyecto cuenta con script de validación/empaquetado (`./scripts/check-esoui.sh` y/o `./scripts/package.sh`), ejecutarlo y confirmar que pase todas las comprobaciones (guardas ESO, `pcall`, referencias locales al namespace, manifiesto, `AI Disclosure`, `RETIRED_DOC_TERMS`, formato BBCode y generación del `.zip`).
 - [ ] `eso_validate_addon` (MCP) ejecutado sobre el directorio del addon (`.` en layout `root`, o `Addon/<AddonName>` en layout `Addon/<Name>/`) sin nuevos errores ni APIs inexistentes.
+- [ ] Documentación sincronizada en el mismo PR (`README.md`, `README.*.md`, `docs/esoui-description.bbcode`, `readme.txt`), sin términos obsoletos ni `SLASH_COMMANDS` no solicitados, y títulos de commits/PR en inglés.
 - [ ] (Pre-release) `## APIVersion:` coincide con la `interface` vigente en `https://api.esoui.com/addons/compatible.json`.
 - [ ] Estándares ESOUI.com / Minion verificados: carpeta raíz `<AddonName>/` en el `.zip`, `AddOnVersion` actualizado, `compatible.json` (si aplica), `readme.txt`, `AI Disclosure`, `docs/esoui-description.bbcode` en BBCode y sin dependencias empaquetadas.
