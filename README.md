@@ -46,13 +46,12 @@ Dotfiles-v3/
 │   └── eso-addon-suite/              # Plugin de dominio para The Elder Scrolls Online (EsoUI)
 │       ├── plugin.json               # Manifiesto del plugin
 │       ├── mcp_config.json           # Conexión declarativa a eso-mcp-server
-│       ├── rules/
-│       │   └── AGENTS.md             # Reglas de compliance ESOUI / Baertram Addon Check
 │       └── skills/
 │           └── eso-addon-development/
 │               ├── SKILL.md
 │               └── references/
 │                   ├── build-and-packaging.md
+│                   ├── esoui-baertram-compliance.md
 │                   └── lua-architecture.md
 ├── skills/
 │   ├── adr-manager/                  # Gestión nativa de ADRs (estándar MADR / adr-tools)
