@@ -140,16 +140,22 @@ Si la tarea es **N2** o se está ejecutando bajo **`/goal`**, antes de dar el PR
 
 ### Paso 7: Merge a `dev`, Cierre de Issue e Higiene Local
 Cuando el usuario apruebe el PR (*"aprobado, mergeá"*, *"mergealo"*):
-1. **Squash Merge y borrado de rama remota (llamada individual):**
+1. **Gate de CI previo al merge (llamada individual si existe `.github/workflows/check.yml`):**
+   <!-- Ref: docs/adr/0002-gate-ci-servidor-y-fail-loud-cliente.md -->
+   Si el repositorio define `.github/workflows/check.yml`, validar explícitamente el estado de los checks antes de fusionar (comportamiento *fail-loud*: si la salida está vacía por condición de carrera, pendiente o fallida, **abortar** el merge y reportar el estado):
+   ```bash
+   gh pr checks <pr_id>
+   ```
+2. **Squash Merge y borrado de rama remota (llamada individual):**
    ```bash
    gh pr merge <pr_id> --squash --delete-branch
    ```
-2. **Cierre garantizado de la Issue (llamada individual):**
+3. **Cierre garantizado de la Issue (llamada individual):**
    Dado que en GitHub `Closes #<id>` solo cierra automáticamente el ticket cuando el PR apunta a la *Default Branch* del repositorio, cerrar explícitamente la Issue si sigue abierta para mantener el backlog al día:
    ```bash
    gh issue close <issue_id> --reason completed
    ```
-3. **Higiene local nativa (volver a `dev` limpia):**
+4. **Higiene local nativa (volver a `dev` limpia):**
    ```bash
    git switch dev
    ```
