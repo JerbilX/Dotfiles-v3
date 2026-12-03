@@ -46,12 +46,12 @@ Protocolo canónico para transformar comentarios, reportes de bugs, observacione
 
   - **Desacople `Ceremony != Model`:** El nivel de ceremonia (`N1` vs `N2`, volumen de archivos o necesidad de `pr-reviewer`) **no** determina el modelo. Tareas largas pero mecánicas son `N2` con perfil `fast`.
   - **Contexto / Alcance:** módulos afectados y si actualiza o se relaciona con alguna issue abierta.
-  - **Criterios de aceptación:** lista breve y verificable.
+  - **Criterios de aceptación:** lista breve y verificable. Siempre que la Issue modifique código, scripts, configuración o templates verificables, incluir como último ítem obligatorio `- [ ] Verificación: <comando, test o smoke check>` (no aplica a cambios puramente documentales o de prosa).
 - Pedir confirmación explícita al Arquitecto (*"¿Confirmás que cree esta(s) issue(s) así, o ajustamos algo?"*) y **esperar su respuesta**.
 
 ### Paso 4: Creación Controlada y Parada Dura
 1. Recién tras el OK explícito del Arquitecto:
-   - Redactar `.issue_body` usando la herramienta nativa de escritura de archivos (formato `N1` o `N2` compatible con `issue-driven-workflow`), encabezando siempre el archivo con los metadatos planos (sin depender de GitHub Labels):
+   - Redactar `.issue_body` usando la herramienta nativa de escritura de archivos (formato `N1` o `N2` compatible con `issue-driven-workflow`), encabezando siempre el archivo con los metadatos planos (sin depender de GitHub Labels) e incluyendo `- [ ] Verificación: <comando, test o smoke check>` como último ítem obligatorio dentro de `## Criterios de aceptación` siempre que la Issue modifique código, scripts, configuración o templates verificables (no aplica a cambios puramente documentales o de prosa):
      ```markdown
      **Ceremony:** <N1|N2>
      **Model:** <fast|balanced|deep> (<Modelo Concreto>)
