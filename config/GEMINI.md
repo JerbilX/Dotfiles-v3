@@ -8,6 +8,7 @@
 - **YAGNI y Cero Sobreingeniería:** Implementar la solución más simple, limpia y mantenible para el problema real actual. Prohibido introducir abstracciones especulativas, *wrappers* innecesarios o *hooks* complejos no solicitados.
 - **Modularidad y Separación de Responsabilidades:** Mantener bajo acoplamiento y alta cohesión entre datos/estado, lógica de dominio y presentación/UI.
 - **Verificación Automatizada Primero:** Validar todo cambio con las herramientas del workspace (tests unitarios, linters o scripts) antes de abrir PR o dar una tarea por terminada.
+- **Craft de Código (`root-cause-coding`):** Activar el skill `root-cause-coding` al escribir, refactorizar o debuggear código (no activar en consultas `N0` ni refinamiento de backlog).
 - **Higiene en Refactors y Limpiezas:**
   - **Barrido transversal:** Al eliminar o refactorizar un patrón, buscar todas sus ocurrencias en el repo y resolverlas en una sola pasada.
   - **Ciclo completo de estado (`write + read`):** Verificar escritura **y** consumo de todo flag, caché o dato auxiliar para evitar estado muerto.
