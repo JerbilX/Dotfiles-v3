@@ -90,6 +90,7 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
 ### Paso 4: Desarrollo y Verificación Local
 - Implementar los cambios utilizando las herramientas nativas de archivos (`edit_file` para archivos existentes).
 - Si se implementó un ADR, incluir el comentario de trazabilidad (`-- Ref: docs/adr/NNNN-...` en Lua o `# Ref: docs/adr/NNNN-...` en Python) y asegurar que su estado esté en `status: accepted`.
+- **Tests dirigidos en `feat` / `fix`:** Todo `feat` o `fix` que modifique código fuente en un repositorio con `tests/` debe agregar o actualizar al menos un test específico que cubra el criterio de verificación de la Issue. Si el cambio no admite test automatizado (p. ej., ajuste puramente visual o de entorno), justificarlo en el PR mediante `No-Test-Reason: <motivo>` (Paso 6).
 - Ejecutar el entrypoint estándar de verificación del proyecto **después de la última edición** en orden de prioridad:
   1. `./scripts/check.sh`
   2. `make check`
@@ -112,13 +113,14 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
    ```
 
 ### Paso 6: Apertura del Pull Request hacia `dev`
-1. Escribir el resumen técnico en `.pr_body` incluyendo la referencia de cierre `Closes #<id>`:
+1. Escribir el resumen técnico en `.pr_body` incluyendo la referencia de cierre `Closes #<id>`. Si un `feat` o `fix` no agrega ni actualiza tests por no admitir prueba automatizada, declarar explícitamente `No-Test-Reason: <motivo>` junto a `### Verificación`:
    ```markdown
    ### Resumen de Cambios
    - [Detalle conciso de lo implementado]
 
    ### Verificación
    - `<comando exacto>`: exit `<code>` — <conteo/resumen real de tests o linters>
+   - `No-Test-Reason: <motivo>` *(solo si no admite test automatizado)*
 
    Closes #<id>
    ```
@@ -127,10 +129,10 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
    gh pr create --base dev --title "<tipo>(<alcance>): <descripción>" --body-file .pr_body
    ```
 3. Limpiar los archivos temporales locales (`rm -f .issue_body .commit_msg .pr_body`).
-4. En tareas **N1** (fuera de `/goal`), reportar al usuario el enlace al PR y aguardar su confirmación para fusionar.
+4. En tareas **N1** (fuera de `/goal`), si el diff no excede el umbral (`<= 5` archivos y `<= 200` líneas fuera de `tests/` y `docs/`), reportar al usuario el enlace al PR y aguardar su confirmación para fusionar. Si excede cualquiera de esos límites (`> 5` archivos o `> 200` líneas fuera de `tests/`/`docs/`), el *fast-path* queda invalidado y es obligatorio ejecutar el Paso 6.5 (`pr-reviewer`).
 
-### Paso 6.5: Auditoría Pre-Merge (`pr-reviewer`) — Solo N2 y `/goal`
-Si la tarea es **N2** o se está ejecutando bajo **`/goal`**, antes de dar el PR por listo para merge:
+### Paso 6.5: Auditoría Pre-Merge (`pr-reviewer`) — N2, `/goal` o N1 fuera de umbral
+Si la tarea es **N2**, se está ejecutando bajo **`/goal`**, o es **N1** cuyo diff excede `> 5` archivos o `> 200` líneas fuera de `tests/`/`docs/`, antes de dar el PR por listo para merge:
 1. **Delegar en Subagente Limpio y Acotado:** Definir (si no existe en la sesión) un subagente específico mediante `define_subagent` (`Name: "pr-staff-reviewer"`, `EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`) en lugar de `TypeName: "self"` —los reviewers no requieren herramientas MCP ni subagentes, lo que recorta el piso estático de tokens por turno— e invocarlo con `invoke_subagent` (`TypeName: "pr-staff-reviewer"`, `Role: "PR Staff Reviewer"`, ajustando `Model` según el perfil de la tarea definido en `skills/issue-refiner/SKILL.md`: `"inherit"` para `fast` si la sesión ya corre en *Hydrogen Medium* o `"flash"` si corre en un modelo superior, `"inherit"` en sesión `balanced`, y `"pro"` o `"inherit"` para `deep`, evitando variantes *Orchestrator*) con contexto fresco (para evitar sesgo de autor), pasándole el path/repo y el número de PR recién creado, e instruyéndolo a leer y ejecutar el skill `pr-reviewer` publicando el review automáticamente en GitHub.
 2. **Si el veredicto es `REQUEST_CHANGES`:**
    - Corregir los hallazgos `BLOCKER`, hacer commit y `git push` en la misma rama efímera, y volver a lanzar la auditoría hasta obtener `APPROVE` (si un blocker requiere decisión de diseño/arquitectura del usuario y no estás en `/goal`, consultar al usuario). Si la implementación fue ejecutada por un subagente `fast` y rebota en `pr-reviewer`, escalar automáticamente a `balanced` (*Gemini 4 Carbon Medium*) para resolver los hallazgos.
