@@ -83,19 +83,20 @@ Si el usuario desea comparar o restaurar el estado del proyecto a una versión e
 Cuando el usuario ordene promover los avances de `dev` a producción/estable (*"pasemos dev a main"*, *"saquemos release v0.1.0"*):
 
 1. **Verificación Previa:** Asegurar que `dev` esté sincronizada y con todas las validaciones en verde.
-2. **Apertura del Release PR (`dev` -> `main`):**
+2. **Bump de Versión de Release (`x.(y+1).0` / `(x+1).0.0`):** En repositorios con versionado de artefactos (convención `x.y.z` sin sufijo `-dev`), antes de abrir el Release PR `dev -> main` reiniciar `z = 0` e incrementar `y` en `1` (`x.(y+1).0`), o incrementar `x` en `1` con `y = 0, z = 0` (`(x+1).0.0`) si hubo *breaking changes* desde el último tag estable, commiteando el bump en `dev` antes de crear el PR.
+3. **Apertura del Release PR (`dev` -> `main`):**
    Redactar en `.pr_body` el resumen de las issues y cambios incluidos en la versión y abrir el PR hacia `main`:
    ```bash
    gh pr create --base main --head dev --title "release: vX.Y.Z" --body-file .pr_body
    ```
    *(Limpiar `.pr_body` localmente con `rm -f .pr_body`)*.
-3. **Fusión con Merge Commit (`--merge`):**
+4. **Fusión con Merge Commit (`--merge`):**
    > [!IMPORTANT]
    > Entre ramas permanentes (`dev` -> `main`), usar siempre **`--merge`** (y NUNCA `--squash`). El Merge Commit preserva el historial de ancestros común entre `dev` y `main`, evitando conflictos artificiales en futuras promociones.
    ```bash
    gh pr merge <pr_id> --merge
    ```
-4. **Creación del Tag SemVer Inmutable (Punto de Rollback Estable):**
+5. **Creación del Tag SemVer Inmutable (Punto de Rollback Estable):**
    Ejecutar como comandos separados para mantener el *prefix-matching*:
    ```bash
    git switch main
@@ -109,7 +110,7 @@ Cuando el usuario ordene promover los avances de `dev` a producción/estable (*"
    ```bash
    git push origin vX.Y.Z
    ```
-5. **Sincronizar `main` de vuelta a `dev` (preservar ancestro del tag):**
+6. **Sincronizar `main` de vuelta a `dev` (preservar ancestro del tag):**
    Al volver a `dev`, fusionar `main` hacia `dev` para que el merge commit etiquetado con `vX.Y.Z` sea ancestro directo de `dev` (usando `--ff-only` si `dev` no avanzó):
    ```bash
    git switch dev

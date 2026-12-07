@@ -99,15 +99,16 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
   y confirmar con la salida real observada que todas las comprobaciones pasen sin errores (prohibido dar una verificación por aprobada sin salida real observada tras el último cambio).
 
 ### Paso 5: Commit Atómico y Push
-1. Agregar explícitamente los archivos modificados (evitar `git add .` a ciegas para no subir archivos residuales):
+1. **Bump de patch en artefactos (si aplica):** En repositorios con versionado de artefactos entregables (convención `x.y.z` sin sufijo `-dev`), verificar y ejecutar el bump de `z` (`x.y.z` → `x.y.(z+1)`) antes de commitear si el cambio toca artefactos entregables (p. ej., `./scripts/bump-version.sh --only-if-packaged` o el script equivalente del proyecto).
+2. Agregar explícitamente los archivos modificados (evitar `git add .` a ciegas para no subir archivos residuales):
    ```bash
    git add <ruta1> <ruta2>
    ```
-2. Escribir el mensaje Conventional Commits en `.commit_msg` mediante herramientas nativas de archivos y ejecutar el commit local:
+3. Escribir el mensaje Conventional Commits en `.commit_msg` mediante herramientas nativas de archivos y ejecutar el commit local:
    ```bash
    git commit -F .commit_msg
    ```
-3. Publicar la rama en el remoto (llamada individual sin `&&`):
+4. Publicar la rama en el remoto (llamada individual sin `&&`):
    ```bash
    git push -u origin <nombre-de-rama>
    ```
