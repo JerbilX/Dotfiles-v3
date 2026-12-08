@@ -48,8 +48,8 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
 ## 2. Ciclo de Vida Diario por Tarea (E2E sobre `dev`)
 
 > [!IMPORTANT]
-> **Regla de Comandos Auto-Aprobables (Sin `&&` en comandos de red):**
-> Nunca encadenes comandos de red (`gh ...`, `git fetch`, `git push`, `git pull`) con `&&`, `;` o `||` junto a otros comandos (como `rm -f` o `git switch`). En Antigravity, los operadores `&&` desactivan el *prefix-matching* de **"Always Allow"** y fuerzan a pedir permiso manual en cada ejecución. Ejecuta siempre cada comando `gh` o `git` remoto como una llamada individual pura, y ejecuta las operaciones locales (`git add`, `git commit`, `git switch`, `rm -f`) por separado en el sandbox.
+> **Regla de Comandos Auto-Aprobables (Sin `&&` en comandos de red; agrupar locales):**
+> Nunca encadenes comandos de red (`gh ...`, `git fetch`, `git push`, `git pull`) con `&&`, `;` o `||` junto a otros comandos (como `rm -f` o `git switch`). En Antigravity, los operadores `&&` desactivan el *prefix-matching* de **"Always Allow"** y fuerzan a pedir permiso manual en cada ejecución. Ejecuta siempre cada comando `gh` o `git` remoto como una llamada individual pura. En cambio, agrupa las operaciones Git **locales** sin riesgo en una sola llamada (por ejemplo, `git add ... && git commit -m "..."`) para evitar turnos extra.
 
 ```text
 [1. Issue] ──> [2. Rama desde dev] ──> [3. Diseño/ADR] ──> [4. Código + Tests] ──> [5. Commit + Push] ──> [6. PR a dev] ──> [7. Merge + Cierre + Higiene]
@@ -58,27 +58,30 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
 ### Paso 1: Ingesta o Creación de la Issue
 - **Precondición:** Este flujo solo se ejecuta ante una orden explícita de implementación. Si el usuario planteó un bug, idea o mejora sin ordenar implementación, usar el skill `issue-refiner` y detenerse tras crear la(s) issue(s).
 - **Si la Issue ya existe:** Leer su especificación con `gh issue view <id>` (incluyendo sus metadatos de cabecera `**Ceremony:**` y `**Model:**` si están presentes).
+  - **Subagentes invocados por el PM (`project-manager`):** **Prohibido** repetir `gh issue view`, `git fetch` o `git status` si el subagente ya recibió el cuerpo de la issue en su briefing y la precondición `pre-task` ya fue validada por el PM.
 - **Si la tarea surge en el chat con orden explícita de implementación inmediata y aún no tiene Issue:**
-  1. Redactar el cuerpo en `.issue_body` usando la herramienta nativa de escritura de archivos, incluyendo siempre en la cabecera los metadatos planos (según la tabla canónica de `skills/issue-refiner/SKILL.md`, sin depender de GitHub Labels):
+  1. Para **N1** simples, crear la Issue directamente con `--body` sin archivo temporal (llamada individual sin `&&`):
+     ```bash
+     gh issue create --title "<tipo>(<alcance>): <descripción>" --body "**Ceremony:** N1
+     **Model:** fast (Gemini 4 Hydrogen Medium)
+
+     <Descripción concisa del cambio y criterio de verificación>"
+     ```
+  2. Para **N2** o cuerpos extensos, redactar el cuerpo en `.issue_body` usando la herramienta nativa de escritura de archivos, incluyendo siempre en la cabecera los metadatos planos (según la tabla canónica de `skills/issue-refiner/SKILL.md`, sin depender de GitHub Labels):
      ```markdown
      **Ceremony:** <N1|N2>
      **Model:** <fast|balanced|deep> (<Modelo Concreto>)
      ```
-     - Para **N1**: Descripción concisa del cambio y criterio de verificación.
-     - Para **N2**: Secciones `### Contexto / Problema`, `### Objetivos Técnicos` y `### Criterios de Aceptación`.
-  2. Crear la Issue con GitHub CLI (llamada individual sin `&&` para conservar el *prefix-match*):
-     ```bash
-     gh issue create --title "<tipo>(<alcance>): <descripción>" --body-file .issue_body
-     ```
-  3. Limpiar el archivo temporal en el paso local siguiente (`rm -f .issue_body`).
-  4. *(Opcional - Tablero Projects v2)*: Si el repositorio utiliza un tablero central y no tiene auto-add activo, indexar con `gh project item-add <project_number> --owner @me --url <issue_url>` (usando `.repo-config.json` si existiera).
+     con las secciones `### Contexto / Problema`, `### Objetivos Técnicos` y `### Criterios de Aceptación`, crear con `gh issue create --title "<tipo>(<alcance>): <descripción>" --body-file .issue_body` y limpiar con `rm -f .issue_body`.
+  3. *(Opcional - Tablero Projects v2)*: Si el repositorio utiliza un tablero central y no tiene auto-add activo, indexar con `gh project item-add <project_number> --owner @me --url <issue_url>` (usando `.repo-config.json` si existiera).
 
 ### Paso 2: Aislamiento en Rama Efímera desde `dev`
+*(Omitir este paso si el PM ya creó y posicionó la rama vía `pre-task`.)*
 1. Sincronizar referencias remotas (llamada individual):
    ```bash
    git fetch --prune origin
    ```
-2. Crear la rama efímera desacoplada directamente desde `origin/dev` (y aprovechar para borrar `.issue_body` si quedó del paso anterior):
+2. Crear la rama efímera desacoplada directamente desde `origin/dev`:
    ```bash
    git switch --no-track -c <feat|fix>/issue-<id>-<slug> origin/dev
    ```
@@ -100,37 +103,33 @@ fix/issue-15-savedvars ──(PR: Squash Merge)──┘
 
 ### Paso 5: Commit Atómico y Push
 1. **Bump de patch en artefactos (si aplica):** En repositorios con versionado de artefactos entregables (convención `x.y.z` sin sufijo `-dev`), verificar y ejecutar el bump de `z` (`x.y.z` → `x.y.(z+1)`) antes de commitear si el cambio toca artefactos entregables (p. ej., `./scripts/bump-version.sh --only-if-packaged` o el script equivalente del proyecto).
-2. Agregar explícitamente los archivos modificados (evitar `git add .` a ciegas para no subir archivos residuales):
+2. **Stage + Commit local en 1 sola llamada:** Agregar explícitamente los archivos modificados (evitar `git add .` a ciegas para no subir archivos residuales) y commitear directo con `-m` en cambios simples, sin crear `.commit_msg`:
    ```bash
-   git add <ruta1> <ruta2>
+   git add <ruta1> <ruta2> && git commit -m "<tipo>(<alcance>): <descripción>"
    ```
-3. Escribir el mensaje Conventional Commits en `.commit_msg` mediante herramientas nativas de archivos y ejecutar el commit local:
-   ```bash
-   git commit -F .commit_msg
-   ```
-4. Publicar la rama en el remoto (llamada individual sin `&&`):
+   *(Solo si el mensaje requiere cuerpo extenso/multilínea complejo, escribir `.commit_msg` y ejecutar `git add <ruta1> <ruta2> && git commit -F .commit_msg && rm -f .commit_msg`.)*
+3. **Publicar la rama en el remoto** (llamada individual sin `&&`):
    ```bash
    git push -u origin <nombre-de-rama>
    ```
 
 ### Paso 6: Apertura del Pull Request hacia `dev`
-1. Escribir el resumen técnico en `.pr_body` incluyendo la referencia de cierre `Closes #<id>`. Si un `feat` o `fix` no agrega ni actualiza tests por no admitir prueba automatizada, declarar explícitamente `No-Test-Reason: <motivo>` junto a `### Verificación`:
-   ```markdown
-   ### Resumen de Cambios
-   - [Detalle conciso de lo implementado]
+1. **Para N1 simples (sin archivo `.pr_body` en disco):** Crear el PR pasando el resumen técnico directo con `--body` (llamada individual sin `&&`):
+   ```bash
+   gh pr create --base dev --title "<tipo>(<alcance>): <descripción>" --body "### Resumen de Cambios
+   - <Detalle conciso de lo implementado>
 
    ### Verificación
-   - `<comando exacto>`: exit `<code>` — <conteo/resumen real de tests o linters>
-   - `No-Test-Reason: <motivo>` *(solo si no admite test automatizado)*
+   - \`<comando exacto>\`: exit \`<code>\` — <conteo/resumen real>
 
-   Closes #<id>
+   Closes #<id>"
    ```
-2. Crear el Pull Request apuntando explícitamente a la base `dev` (llamada individual sin `&&`):
+2. **Para cuerpos extensos (N2 o múltiples secciones):** Escribir `.pr_body` con la plantilla estándar (incluyendo `No-Test-Reason: <motivo>` si un `feat` o `fix` en repo con `tests/` no admite prueba automatizada) y crear el PR apuntando explícitamente a `dev` (llamada individual sin `&&`):
    ```bash
    gh pr create --base dev --title "<tipo>(<alcance>): <descripción>" --body-file .pr_body
    ```
-3. Limpiar los archivos temporales locales (`rm -f .issue_body .commit_msg .pr_body`).
-4. En tareas **N1** (fuera de `/goal`), si el diff no excede el umbral (`<= 5` archivos y `<= 200` líneas fuera de `tests/` y `docs/`), reportar al usuario el enlace al PR y aguardar su confirmación para fusionar. Si excede cualquiera de esos límites (`> 5` archivos o `> 200` líneas fuera de `tests/`/`docs/`), el *fast-path* queda invalidado y es obligatorio ejecutar el Paso 6.5 (`pr-reviewer`).
+   Luego limpiar temporales locales solo si se crearon (`rm -f .issue_body .commit_msg .pr_body`).
+3. En tareas **N1** (fuera de `/goal`), si el diff no excede el umbral (`<= 5` archivos y `<= 200` líneas fuera de `tests/` y `docs/`), reportar al usuario el enlace al PR y aguardar su confirmación para fusionar. Si excede cualquiera de esos límites (`> 5` archivos o `> 200` líneas fuera de `tests/`/`docs/`), el *fast-path* queda invalidado y es obligatorio ejecutar el Paso 6.5 (`pr-reviewer`).
 
 ### Paso 6.5: Auditoría Pre-Merge (`pr-reviewer`) — N2, `/goal` o N1 fuera de umbral
 Si la tarea es **N2**, se está ejecutando bajo **`/goal`**, o es **N1** cuyo diff excede `> 5` archivos o `> 200` líneas fuera de `tests/`/`docs/`, antes de dar el PR por listo para merge:
