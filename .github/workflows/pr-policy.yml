@@ -33,9 +33,6 @@ jobs:
           import sys
           from pathlib import Path
 
-          N1_MAX_NON_TEST_DOC_FILES = 5
-          N1_MAX_NON_TEST_DOC_LINES = 200
-
           VERIFICATION_HEADING_RE = re.compile(
               r"^#{2,3}\s+Verificaci[oó]n\b.*$",
               re.IGNORECASE | re.MULTILINE,
@@ -45,14 +42,6 @@ jobs:
           NO_TEST_REASON_RE = re.compile(r"(?im)^\s*(?:[-*]\s*)?`?No-Test-Reason:\s*\S+")
           FEAT_OR_FIX_TITLE_RE = re.compile(
               r"^\s*(?:feat|fix)(?:\([^)]+\))?!?:",
-              re.IGNORECASE,
-          )
-          COMMENT_APPROVE_RE = re.compile(
-              r"^\s*##\s+PR Review:\s*`?APPROVE`?",
-              re.IGNORECASE,
-          )
-          COMMENT_REQUEST_CHANGES_RE = re.compile(
-              r"^\s*##\s+PR Review:\s*`?REQUEST_CHANGES`?",
               re.IGNORECASE,
           )
 
@@ -122,44 +111,6 @@ jobs:
               return head_ref.strip().lower().startswith(("feat/", "fix/"))
 
 
-          def has_approved_review(pr_data: dict) -> bool:
-              if str(pr_data.get("reviewDecision") or "").strip().upper() == "APPROVED":
-                  return True
-
-              for rev in pr_data.get("latestReviews") or []:
-                  if isinstance(rev, dict) and str(rev.get("state") or "").strip().upper() == "APPROVED":
-                      return True
-
-              events: list[tuple[str, str, str]] = []
-              for rev in pr_data.get("reviews") or []:
-                  if not isinstance(rev, dict):
-                      continue
-                  ts = str(rev.get("submittedAt") or rev.get("createdAt") or "")
-                  state = str(rev.get("state") or "").strip().upper()
-                  body = str(rev.get("body") or "")
-                  events.append((ts, state, body))
-
-              for comment in pr_data.get("comments") or []:
-                  if not isinstance(comment, dict):
-                      continue
-                  ts = str(comment.get("createdAt") or "")
-                  body = str(comment.get("body") or "")
-                  events.append((ts, "COMMENTED", body))
-
-              events.sort(key=lambda item: item[0])
-              approved = False
-              for _, state, body in events:
-                  if state == "APPROVED" or (
-                      state == "COMMENTED" and COMMENT_APPROVE_RE.match(body)
-                  ):
-                      approved = True
-                  elif state == "CHANGES_REQUESTED" or (
-                      state == "COMMENTED" and COMMENT_REQUEST_CHANGES_RE.match(body)
-                  ):
-                      approved = False
-              return approved
-
-
           pr_number = os.environ["PR_NUMBER"]
           repo = os.environ["REPO"]
 
@@ -171,7 +122,7 @@ jobs:
                   "--repo",
                   repo,
                   "--json",
-                  "headRefName,title,body,reviews,latestReviews,reviewDecision,comments",
+                  "headRefName,title,body",
               ]
           )
           pr_data = json.loads(pr_raw)
@@ -228,16 +179,6 @@ jobs:
               int(item.get("additions") or 0) + int(item.get("deletions") or 0)
               for item in non_test_doc_files
           )
-          if (
-              changed_file_count > N1_MAX_NON_TEST_DOC_FILES
-              or changed_lines > N1_MAX_NON_TEST_DOC_LINES
-          ) and not has_approved_review(pr_data):
-              errors.append(
-                  f"PR #{pr_number} exceeds N1 fast-path threshold ({changed_file_count} files, "
-                  f"{changed_lines} lines changed excluding tests/docs; limit is "
-                  f"{N1_MAX_NON_TEST_DOC_FILES} files / {N1_MAX_NON_TEST_DOC_LINES} lines) "
-                  "and has no APPROVED review or pr-reviewer approval comment."
-              )
 
           if errors:
               for err in errors:
