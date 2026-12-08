@@ -25,25 +25,26 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
    - `git switch --no-track -c <feat|fix>/issue-<id>-<slug> origin/dev`
 3. **Diseño / ADR (solo N2):** Aplicar `adr-manager` antes de editar código (omitir en N1 o enfoque ya acordado).
 4. **Código y Verificación Local:**
+   - **Lectura guiada por alcance:** si la Issue lista los módulos afectados, leer inicialmente solo esos archivos (`rg -n`/`grep -rn` puntual para referencias cruzadas) y diferir locales secundarios y `README`/manuales al momento de editarlos.
    - Editar con `edit_file`. Si aplica ADR `accepted`, agregar `# Ref: docs/adr/NNNN-...` (o `-- Ref:` / `// Ref:`).
    - Todo `feat`/`fix` en repo con `tests/` debe agregar/actualizar al menos un test dirigido (o justificar `No-Test-Reason: <motivo>` en el PR).
    - Ejecutar **tras la última edición** en prioridad: `./scripts/check.sh` > `make check` > `./build.sh check` > runners nativos, observando la salida real.
 5. **Commit y Push:**
    - Si el repo versiona artefactos entregables (`x.y.z`), ejecutar bump de patch (p. ej. `./scripts/bump-version.sh --only-if-packaged`) antes del commit.
-   - `git add <rutas> && git commit -m "<tipo>(<alcance>): <desc>"` *(usar `.commit_msg` + `-F` solo si es multilínea complejo)*.
+   - `git add <rutas> && git commit -m "<tipo>(<alcance>): <desc>"` *(usar `.commit_msg` + `-F` solo si es multilínea complejo; agrupar limpiezas locales como `rm -f .commit_msg` o `git status` con el comando local contiguo para evitar turnos sueltos)*.
    - `git push -u origin <rama>`
 6. **PR a `dev`:**
    - N1 simple: `gh pr create --base dev --title "..." --body "### Resumen de Cambios\n- ...\n\n### Verificación\n- \`<cmd>\`: exit \`<code>\` — <resumen>\n\nCloses #<id>"`.
-   - N2 / extenso: escribir `.pr_body` (incluyendo obligatoriamente `### Verificación` o `### Verification`, y `No-Test-Reason:` si aplica), `gh pr create --base dev --title "..." --body-file .pr_body`, limpiar `rm -f .issue_body .commit_msg .pr_body`.
+   - N2 / extenso: escribir `.pr_body` (incluyendo obligatoriamente `### Verificación` o `### Verification`, y `No-Test-Reason:` si aplica), `gh pr create --base dev --title "..." --body-file .pr_body`, y agrupar `rm -f .issue_body .commit_msg .pr_body` / `git status` con el comando local contiguo.
    - Esperar confirmación del usuario para mergear, salvo riesgo real o pedido explícito (Paso 6.5).
 6.5. **Auditoría Pre-Merge (`pr-reviewer` — solo riesgo real o pedido explícito):**
    - Confirmar primero que el cuerpo del PR cumpla la política (`### Verificación` / `### Verification`) y que `pr-policy` no haya fallado antes de invocar `pr-reviewer`.
    - Activar **únicamente** ante cambios de arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto (no por conteo de archivos/líneas).
-   - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; `Model` según perfil en `issue-refiner/SKILL.md`).
-   - Si `REQUEST_CHANGES`: corregir y re-auditar (escalar `fast -> balanced` si rebota). Si `APPROVE`: reportar y esperar confirmación (en `/goal` continuar).
+   - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; paridad con `**Model:**` de la Issue: `Model: "flash"` si la Issue es `fast`, e `"inherit"` solo si declara `balanced` o `deep`).
+   - Si `REQUEST_CHANGES`: corregir y re-auditar **el delta reutilizando el mismo subagente vía `send_message`** (escalar `fast -> balanced` solo si rebota). Si `APPROVE`: reportar y esperar confirmación (en `/goal` continuar).
 7. **Merge y Cierre (tras aprobación del usuario):**
    - Si existe `.github/workflows/check.yml`, validar `gh pr checks <pr_id>` (*fail-loud*: abortar si vacío, pendiente o fallido).
-   - Llamadas individuales: `gh pr merge <pr_id> --squash --delete-branch`, `gh issue close <issue_id> --reason completed`, `git switch dev`, `git pull --prune --ff-only`, `git branch -D <rama>`.
+   - Llamadas individuales de red: `gh pr merge <pr_id> --squash --delete-branch`, `gh issue close <issue_id> --reason completed`, `git pull --prune --ff-only`. Agrupar limpiezas y cambios locales (`git switch dev`, `git branch -D <rama>`, `rm -f .issue_body .commit_msg .pr_body`, `git status`) con el comando local contiguo.
 
 ## Releases, Rollback y Casos Especiales
 Para promoción `dev -> main` + Tag SemVer, aprovisionamiento inicial, observaciones de Code Review, spikes sin código y rollbacks: [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
