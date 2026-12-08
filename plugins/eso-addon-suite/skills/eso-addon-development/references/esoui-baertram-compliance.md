@@ -58,10 +58,9 @@ Aplica por igual a ambos layouts de repositorio del workspace:
 
 Antes de abrir cualquier Pull Request hacia `dev`, promover una versión estable a `main` o aprobar una auditoría `pr-reviewer`, ejecutar la validación en **una sola pasada tras la edición final** (evitando bucles repetidos de tests intermedios):
 
-- [ ] `luajit tests/run.lua` pasa con 0 fallos.
-- [ ] `luacheck .` pasa con 0 errores y 0 advertencias (verificado localmente si está instalado y/o en CI).
-- [ ] Si el proyecto cuenta con script de validación/empaquetado (`./scripts/check-esoui.sh` y/o `./scripts/package.sh`), ejecutarlo y confirmar que pase todas las comprobaciones (guardas ESO, `pcall`, referencias locales al namespace, manifiesto, `AI Disclosure`, `RETIRED_DOC_TERMS`, formato BBCode y generación del `.zip`).
-- [ ] `eso_validate_addon` (MCP) ejecutado sobre el directorio del addon (`.` en layout `root`, o `Addon/<AddonName>` en layout `Addon/<Name>/`) sin nuevos errores ni APIs inexistentes.
+- [ ] Si el proyecto cuenta con suite local determinista (`./scripts/check.sh` y/o `./scripts/check-esoui.sh`, `./scripts/package.sh`), priorizar su ejecución y confirmar que pase todas las comprobaciones (tests, `luacheck`, guardas ESO, `pcall`, referencias locales al namespace, manifiesto, `AI Disclosure`, `RETIRED_DOC_TERMS`, formato BBCode y generación del `.zip`), aplicando `eso_lint_code` / `eso_lint_xml` (MCP) **únicamente sobre los archivos `.lua` / `.xml` modificados**.
+- [ ] Si el proyecto **no** cuenta con suite local, ejecutar `luajit tests/run.lua` (0 fallos) y `luacheck .` (0 errores y 0 advertencias, verificado localmente si está instalado y/o en CI).
+- [ ] `eso_validate_addon` (MCP) sobre el directorio del addon (`.` en layout `root`, o `Addon/<AddonName>` en layout `Addon/<Name>/`) **reservado para proyectos sin suite local o auditorías explícitas de onboarding/release** (evitando volcar reportes JSON masivos truncados a disco en cada tarea).
 - [ ] Documentación sincronizada en el mismo PR (`README.md`, `README.*.md`, `docs/esoui-description.bbcode`, `readme.txt`), sin términos obsoletos ni `SLASH_COMMANDS` no solicitados, y títulos de commits/PR en inglés.
 - [ ] (Pre-release) `## APIVersion:` coincide con la `interface` vigente en `https://api.esoui.com/addons/compatible.json`.
 - [ ] Estándares ESOUI.com / Minion verificados: carpeta raíz `<AddonName>/` en el `.zip`, `AddOnVersion` actualizado, `compatible.json` (si aplica), `readme.txt`, `AI Disclosure`, `docs/esoui-description.bbcode` en BBCode y sin dependencias empaquetadas.
