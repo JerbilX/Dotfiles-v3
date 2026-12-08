@@ -21,10 +21,13 @@ Protocolo canónico para transformar comentarios, reportes de bugs, observacione
 
 ## Protocolo Obligatorio en 4 Pasos
 
-### Paso 1: Análisis Read-Only del Contexto (Antes de preguntar)
-1. Inspeccionar el código y archivos relevantes para basar las preguntas en hechos reales y evitar preguntar lo que el código ya responde.
-2. Revisar `docs/adr/` (si existe en el repositorio) para respetar decisiones `accepted` y no reabrir opciones `rejected`.
-3. Consultar el backlog abierto con `gh issue list --state open --limit 50` (llamada individual) para evitar duplicados o detectar si conviene ampliar o relacionar una issue existente.
+### Paso 1: Análisis Read-Only Acotado (Antes de preguntar)
+> [!IMPORTANT]
+> **Presupuesto estricto de exploración:** Máximo **3–5 lecturas/búsquedas puntuales** (`rg -n` o `read_file` acotado por líneas) + 1 consulta de backlog. **Prohibido auditar el repositorio ni leer implementaciones completas** durante el refinamiento; la exploración profunda corresponde exclusivamente a la fase de implementación.
+
+1. Localizar únicamente los archivos o símbolos afectados para basar las preguntas en hechos reales y definir el alcance de la issue (sin leer módulos no relacionados ni archivos enteros).
+2. Verificar títulos en `docs/adr/` (si existe en el repositorio) y leer solo un ADR concreto si impacta directamente en el alcance, para respetar decisiones `accepted` y no reabrir opciones `rejected`.
+3. Consultar el backlog abierto con `gh issue list --state open --limit 20` (llamada individual) para evitar duplicados o detectar si conviene ampliar o relacionar una issue existente.
 4. Evaluar granularidad: determinar si el pedido corresponde a **1 issue atómica** o si conviene dividirlo en **varias issues independientes**, pensadas para ser ejecutadas limpiamente luego mediante `"dame al PM"` / `project-manager`.
 
 ### Paso 2: Entrevista Enfocada (Gate 1: Preguntas)
