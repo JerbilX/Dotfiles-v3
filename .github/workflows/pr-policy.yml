@@ -34,7 +34,7 @@ jobs:
           from pathlib import Path
 
           VERIFICATION_HEADING_RE = re.compile(
-              r"^#{2,3}\s+Verificaci[oó]n\b.*$",
+              r"^#{2,3}\s+(?:Verificaci[oó]n|Verification)\b.*$",
               re.IGNORECASE | re.MULTILINE,
           )
           NEXT_HEADING_RE = re.compile(r"^#{1,6}\s+", re.MULTILINE)
@@ -146,7 +146,7 @@ jobs:
 
           if not has_nonempty_verification_section(body):
               errors.append(
-                  f"PR #{pr_number} is missing a non-empty '### Verificación' (or '## Verificación') section in its body."
+                  f"PR #{pr_number} is missing a non-empty '### Verificación' / '### Verification' (or '## Verificación' / '## Verification') section in its body."
               )
 
           non_test_doc_files: list[dict] = []

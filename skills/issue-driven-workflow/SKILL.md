@@ -34,9 +34,10 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
    - `git push -u origin <rama>`
 6. **PR a `dev`:**
    - N1 simple: `gh pr create --base dev --title "..." --body "### Resumen de Cambios\n- ...\n\n### Verificación\n- \`<cmd>\`: exit \`<code>\` — <resumen>\n\nCloses #<id>"`.
-   - N2 / extenso: escribir `.pr_body` (con `No-Test-Reason:` si aplica), `gh pr create --base dev --title "..." --body-file .pr_body`, limpiar `rm -f .issue_body .commit_msg .pr_body`.
+   - N2 / extenso: escribir `.pr_body` (incluyendo obligatoriamente `### Verificación` o `### Verification`, y `No-Test-Reason:` si aplica), `gh pr create --base dev --title "..." --body-file .pr_body`, limpiar `rm -f .issue_body .commit_msg .pr_body`.
    - Esperar confirmación del usuario para mergear, salvo riesgo real o pedido explícito (Paso 6.5).
 6.5. **Auditoría Pre-Merge (`pr-reviewer` — solo riesgo real o pedido explícito):**
+   - Confirmar primero que el cuerpo del PR cumpla la política (`### Verificación` / `### Verification`) y que `pr-policy` no haya fallado antes de invocar `pr-reviewer`.
    - Activar **únicamente** ante cambios de arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto (no por conteo de archivos/líneas).
    - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; `Model` según perfil en `issue-refiner/SKILL.md`).
    - Si `REQUEST_CHANGES`: corregir y re-auditar (escalar `fast -> balanced` si rebota). Si `APPROVE`: reportar y esperar confirmación (en `/goal` continuar).
