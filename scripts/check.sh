@@ -12,7 +12,7 @@ while IFS= read -r -d '' sh_file; do
         echo "[check] ERROR: Invalid bash syntax in $sh_file" >&2
         errors=$((errors + 1))
     fi
-done < <(find "$REPO_ROOT" -name "*.sh" -not -path "*/.git/*" -print0)
+done < <(find "$REPO_ROOT" \( -name "*.sh" -o -path "$REPO_ROOT/bin/*" \) -not -path "*/.git/*" -type f -print0)
 
 echo "[check] Validating JSON files in config/ and templates/..."
 while IFS= read -r -d '' json_file; do
