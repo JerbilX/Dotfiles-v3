@@ -35,9 +35,12 @@ Repositorio público de configuración declarativa, skills universales de gobern
 
 ```text
 Dotfiles-v3/
-├── bootstrap.sh                      # Aprovisionamiento idempotente de ~/.gemini/config/
+├── bin/
+│   └── opencode                      # Wrapper al opencode-cli más nuevo del Flatpak
+├── bootstrap.sh                      # Aprovisionamiento idempotente (~/.gemini/config, ~/.local/bin, ~/.config/opencode)
 ├── config/
 │   ├── GEMINI.md                     # Núcleo ejecutivo global 100% agnóstico de stack
+│   ├── opencode.json                 # Config declarativa de OpenCode (agentes dev/analyst, permisos, skills)
 │   └── skills.json                   # Registro declarativo nativo de skills globales (~/)
 ├── docs/
 │   └── adr/
@@ -73,12 +76,20 @@ Dotfiles-v3/
 
 ---
 
-## 4. Aprovisionamiento Global (`bootstrap.sh`)
+## 4. Aprovisionamiento Global (`bootstrap.sh`) y OpenCode Headless
 
-Para sincronizar de forma idempotente `~/.gemini/config/GEMINI.md` y `~/.gemini/config/skills.json` (limpiando cualquier `.git` embebido o symlinks legacy en `~/.gemini/config/skills/`):
+Para sincronizar de forma idempotente `~/.gemini/config/` (`GEMINI.md`, `skills.json`), el wrapper `~/.local/bin/opencode` y `~/.config/opencode/opencode.json` (limpiando cualquier `.git` embebido o symlinks legacy en `~/.gemini/config/skills/`):
 
 ```bash
 ./bootstrap.sh
+```
+
+En ejecuciones headless de OpenCode sobre la app de escritorio (Flatpak), usar siempre `--standalone` para evitar colisión con el puerto del servicio de fondo (`49374`):
+
+```bash
+opencode --version
+opencode run --standalone --agent analyst "Inspecciona el repo sin modificar archivos"
+opencode run --standalone --agent dev "Implementa la tarea solicitada"
 ```
 
 ---

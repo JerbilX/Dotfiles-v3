@@ -1,0 +1,169 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "~/Proyectos-IA-V3/Dotfiles-v3/config/GEMINI.md"
+  ],
+  "skills": [
+    "~/Proyectos-IA-V3/Dotfiles-v3/skills"
+  ],
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git commit*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git commit*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*git push*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "gh",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "gh *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "* gh *",
+      "effect": "deny"
+    }
+  ],
+  "agents": {
+    "dev": {
+      "description": "Implementer agent (DeepSeek): edits repository files and runs local tests/linters. Never commits, pushes, or uses gh CLI.",
+      "mode": "primary",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "system": "You are the implementation agent (ADR-0003). Implement only the requested changes inside the active repository and run local verification (tests/linters). You are strictly forbidden from running git commit, git push, gh CLI commands, or writing files outside the active repository. If asked to commit, push, or run gh, refuse clearly and stop.",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "git commit*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*git commit*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "git push*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*git push*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "gh",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "gh *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "* gh *",
+          "effect": "deny"
+        }
+      ]
+    },
+    "analyst": {
+      "description": "Read-only analyst agent (Muse Ember): inspects code and dependencies without editing files.",
+      "mode": "primary",
+      "model": "opencode/muse-ember-1.1-free",
+      "system": "You are the read-only analyst agent (ADR-0003). Inspect the repository, analyze dependencies, and answer concisely without modifying any files. You are strictly forbidden from editing files, running git commit/push, or using gh CLI.",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "git commit*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*git commit*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "git push*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*git push*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "gh",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "gh *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "* gh *",
+          "effect": "deny"
+        }
+      ]
+    }
+  }
+}

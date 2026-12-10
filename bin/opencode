@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Ref: docs/adr/0003-delegacion-implementacion-opencode-verificacion-antigravity.md
+set -euo pipefail
+
+CLI_ROOT="${OPENCODE_CLI_ROOT:-$HOME/.var/app/ai.opencode.opencode/config/ai.opencode.desktop/cli}"
+
+if [ ! -d "$CLI_ROOT" ]; then
+    echo "[opencode-wrapper] ERROR: OpenCode CLI directory not found at '$CLI_ROOT'." >&2
+    echo "[opencode-wrapper] Install Flatpak 'ai.opencode.opencode' and launch it once so it extracts opencode-cli." >&2
+    exit 1
+fi
+
+latest_cli="$(find "$CLI_ROOT" -mindepth 2 -maxdepth 2 -type f -name 'opencode-cli' -perm -u+x 2>/dev/null | sort -V | tail -n 1 || true)"
+
+if [ -z "$latest_cli" ] || [ ! -x "$latest_cli" ]; then
+    echo "[opencode-wrapper] ERROR: No executable 'opencode-cli' found under '$CLI_ROOT'." >&2
+    echo "[opencode-wrapper] Expected '<version>/opencode-cli'. Launch the OpenCode desktop app once or check your Flatpak installation." >&2
+    exit 1
+fi
+
+exec "$latest_cli" "$@"
