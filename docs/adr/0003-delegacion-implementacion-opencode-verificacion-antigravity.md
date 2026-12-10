@@ -39,8 +39,9 @@ Opción elegida: **"Opción 3: Delegación acotada a OpenCode vía wrapper sobre
   * `analyst` (`opencode/muse-ember-1.1-free`): modo solo lectura para inspección y análisis de dependencias, sin permisos de edición.
 * **Prohibiciones estrictas a OpenCode:**
   * Prohibido ejecutar `git commit`, `git push`, comandos de `gh` CLI o escribir archivos fuera del repositorio activo.
-* **Protocolo de corrección y corte:**
-  * Se permiten hasta **3 rondas de corrección** con OpenCode sobre una misma tarea. Si tras la tercera ronda no cumple los criterios de aceptación o las verificaciones locales, Antigravity toma la implementación directamente o escala al Arquitecto.
+* **Protocolo de corrección, corte y gate humano:**
+  * Se permiten hasta **3 rondas de corrección** con OpenCode sobre una misma tarea.
+  * Ante cualquier interrupción de la delegación (agotamiento de las 3 rondas, *rate limit*/cuota, falla de herramienta o cualquier otro bloqueo), Antigravity **no toma el control en silencio**: se detiene e informa al Arquitecto (motivo y estado actual) presentando tres opciones explícitas: **continuar** (Antigravity asume la implementación con su propia cuota), **esperar** (pausar hasta reset de cuota o cambio de modelo) o **frenar** (abortar la ejecución actual).
 * **Medición de calidad:**
   * Registrar un **comentario de veredicto** en cada Issue delegada documentando resultado, rondas requeridas y observaciones para evaluar la conveniencia de la delegación.
 
@@ -51,5 +52,5 @@ Opción elegida: **"Opción 3: Delegación acotada a OpenCode vía wrapper sobre
   * Genera trazabilidad cuantitativa (comentarios de veredicto por Issue) para decidir ajustes o reversión respecto al snapshot `pre-opencode-integration`.
 * **Negativas / Trade-offs:**
   * **Rotación de modelos gratuitos:** Los identificadores gratuitos (`*-free`) pueden cambiar o depreciarse, exigiendo actualización periódica en la configuración.
-  * **Límites de uso (rate limits):** Cuotas diarias o por minuto en tiers gratuitos pueden interrumpir delegaciones largas y activar la toma de control por Antigravity.
+  * **Límites de uso (rate limits):** Cuotas diarias o por minuto en tiers gratuitos pueden interrumpir delegaciones largas y disparar el gate humano (`continuar`, `esperar` o `frenar`) antes de consumir cuota de Antigravity.
   * **Privacidad:** El uso de proveedores/modelos gratuitos externos implica considerar la exposición del código; restringir la delegación a repositorios públicos o código no sensible salvo acuerdo explícito.
