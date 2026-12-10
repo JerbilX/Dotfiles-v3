@@ -45,7 +45,7 @@ El servidor MCP indexa la documentación oficial (`ESOUIDocumentation.txt`), el 
    * `eso_scaffold_test_harness(addon_path, target_dir=None, overwrite=False)`: Genera o actualiza `tests/mocks/eso_ui_mock.lua` con mocks herméticos de EsoUI.
    * `eso_lint_code(code, addon_namespace=None, file_path=None)`: Audita código Lua contra la API oficial (detecta funciones/eventos/constantes inexistentes o deprecadas, errores en `SOUNDS.*` y polución del namespace global `_G`).
    * `eso_lint_xml(xml_content, file_path=None)`: Audita layouts XML (`GuiXml`) verificando tags, jerarquía de contenedores (`<Controls>`, `<Dimensions>`, `<Anchor>`) y tipos de atributos.
-   * `eso_validate_addon(addon_path, addon_namespace=None)`: Ejecuta validación estática integral sobre todos los archivos `.lua` y `.xml` del addon (`addon_path` debe apuntar a `.` en layout `root` o a `Addon/<AddonName>` en layout `Addon/<Name>/`).
+   * `eso_validate_addon(addon_path, addon_namespace=None)`: Ejecuta validación estática integral sobre todos los archivos `.lua` y `.xml` del addon (`addon_path` debe apuntar a `.` en layout `root` o a `Addon/<AddonName>` en layout `Addon/<Name>/`). **Reservado para proyectos sin suite local determinista o auditorías explícitas de onboarding/release** (evitar en tareas rutinarias para no volcar reportes JSON masivos truncados a disco).
    * `eso_package_addon(addon_path, output_dir=None, zip_name=None, validate_first=True)`: Empaqueta el addon en un `.zip` limpio y compatible con ESOUI.com/Minion (carpeta raíz `<AddonName>/`, sin dependencias empaquetadas ni artefactos de desarrollo).
 
 5. **Inspección de `SavedVariables` (Solo Lectura):**
@@ -68,7 +68,9 @@ El servidor MCP indexa la documentación oficial (`ESOUIDocumentation.txt`), el 
   * Sin embargo, si realizas **3 búsquedas consecutivas sin éxito** intentando encontrar una función, evento o símbolo que no aparece en el índice, **detente y consulta al usuario** en lugar de adivinar firmas o entrar en un bucle de pruebas ciegas.
   * **Prohibido inventar APIs:** Nunca asumas que existe una función `Get*`/`Set*` o evento `EVENT_*` sin verificar su firma en el MCP.
 * **Validación Obligatoria Post-Edición (Pasada Única) y Empaquetado:**
-  * Tras completar la edición final (evitando bucles repetidos de tests intermedios), ejecuta en una sola pasada `eso_validate_addon` (o `eso_lint_code` / `eso_lint_xml`), la suite de pruebas con **`luajit tests/run.lua`** (no pruebes `lua` antes si el entorno usa LuaJIT), `luacheck .` y `./scripts/check-esoui.sh` si el proyecto lo incluye.
+  * Tras completar la edición final (evitando bucles repetidos de tests intermedios), prioriza la suite local determinista cuando el repositorio la incluya:
+    * **Con suite local (`./scripts/check.sh` y/o `./scripts/check-esoui.sh`):** ejecuta `./scripts/check.sh` (y `./scripts/check-esoui.sh` si existe) junto con `eso_lint_code` / `eso_lint_xml` **únicamente sobre los archivos `.lua` / `.xml` modificados**, en lugar de correr `eso_validate_addon` global en cada tarea.
+    * **Sin suite local (o auditoría explícita de onboarding/release):** ejecuta `eso_validate_addon` global, la suite de pruebas con **`luajit tests/run.lua`** (no pruebes `lua` antes si el entorno usa LuaJIT) y `luacheck .`.
   * En iteraciones de UI/UX donde el usuario está probando en vivo dentro del juego (`/reloadui`), aplica los cambios y pasa los tests primero para que el usuario valide in-game; ejecuta `eso_package_addon` una sola vez al cerrar/empaquetar la entrega.
 
 ---

@@ -6,168 +6,45 @@ description: >-
 
 # Issue-Driven Workflow (`dev` -> `main` + SemVer Tags)
 
-Protocolo canónico para el manejo de Git, trazabilidad por GitHub Issues, ciclo de vida de ramas efímeras y promoción de versiones estables, operando de forma **100% nativa con `git` y `gh` CLI**.
-
----
-
-## 1. Arquitectura de Ramas y Niveles de Ceremonia
-
-### 1.1 Modelo Unificado de Ramas
-```text
-feat/issue-12-dialogos ──(PR: Squash Merge)──┐
-                                             ▼
-──────────────────────────────────────────> dev  ──(Release PR: Merge Commit)──> main [Tag: v0.1.0]
-                                             ▲
-fix/issue-15-savedvars ──(PR: Squash Merge)──┘
-```
-
-1. **`main` (Rama Estable / Releases):**
-   - Contiene únicamente versiones probadas y estables.
-   - Prohibido hacer commits directos o abrir PRs de tareas individuales hacia `main`.
-   - Solo recibe código desde `dev` mediante un **Release PR** aprobado por el usuario, acompañado de un Tag SemVer (`vX.Y.Z`).
-2. **`dev` (Rama de Integración Continua):**
-   - Es la rama activa del día a día.
-   - Si en un repositorio aún no existe la rama `dev`, el agente la crea a partir de `main` antes de iniciar la primera tarea (`git switch -c dev main && git push -u origin dev`).
-3. **Ramas Efímeras de Tarea (`feat/` y `fix/`):**
-   - Todo cambio de desarrollo se aísla en una rama creada desde `origin/dev`:
-     - Nuevas funcionalidades, mejoras o refactors: `feat/issue-<id>-<slug>`
-     - Corrección de bugs o parches: `fix/issue-<id>-<slug>`
-
-### 1.2 Niveles de Ceremonia (`N0 / N1 / N2`)
-- **N0 (Consultas, exploración, dudas de arquitectura o pruebas en `scratch/`):**
-   - No requiere Issue ni creación de ramas.
-- **N1 (Cambios acotados, fixes rápidos, iteraciones de UI/UX sobre capturas o ajustes de comportamiento sin impacto arquitectónico):**
-   - Issue breve (1 a 3 líneas), rama efímera desde `dev`, implementación directa con `edit_file` (sin plan bloqueante ni ADR), validación rápida (`tests` + linter).
-   - **Punto de equilibrio inline vs. subagente:** Al orquestar trabajo N1, ejecutar *inline* únicamente cuando sea **1 tarea trivial de <= 5–6 turnos**; para lotes (`2+` tareas) o tareas de mayor recorrido, delegar en un subagente acotado para preservar limpio el contexto del coordinador.
-   - **Vía Rápida para Pruebas en Vivo (UI / In-Game):** Si el usuario está probando la aplicación/addon en vivo, una vez aplicados los cambios en la rama efímera y pasados los tests locales, **avisa inmediatamente al usuario para que pruebe en vivo** antes de invertir tiempo en redactar documentación adicional, empaquetar `.zip` o abrir el PR. Cuando el usuario confirme que el ajuste funciona como espera (o pida cerrar/mergear), se hace el commit final, PR y merge en un solo paso.
-- **N2 (Funcionalidades nuevas desde cero, cambios de arquitectura/persistencia o introducción de nuevos módulos con ADR):**
-   - Issue completa (Diagnóstico, Objetivos Técnicos y Criterios de Aceptación), validación de diseño/ADR con el usuario (`adr-manager`), rama efímera desde `dev`, implementación, validación, PR a `dev` y cierre.
-
----
-
-## 2. Ciclo de Vida Diario por Tarea (E2E sobre `dev`)
+Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativo con `git` y `gh`).
 
 > [!IMPORTANT]
-> **Regla de Comandos Auto-Aprobables (Sin `&&` en comandos de red):**
-> Nunca encadenes comandos de red (`gh ...`, `git fetch`, `git push`, `git pull`) con `&&`, `;` o `||` junto a otros comandos (como `rm -f` o `git switch`). En Antigravity, los operadores `&&` desactivan el *prefix-matching* de **"Always Allow"** y fuerzan a pedir permiso manual en cada ejecución. Ejecuta siempre cada comando `gh` o `git` remoto como una llamada individual pura, y ejecuta las operaciones locales (`git add`, `git commit`, `git switch`, `rm -f`) por separado en el sandbox.
+> **Comandos Auto-Aprobables:** Nunca encadenes comandos de red (`gh ...`, `git fetch`, `git push`, `git pull`) con `&&`, `;` o `||`; ejecútalos como llamadas individuales puras. Agrupa solo comandos locales sin riesgo (`git add ... && git commit -m "..."`).
 
-```text
-[1. Issue] ──> [2. Rama desde dev] ──> [3. Diseño/ADR] ──> [4. Código + Tests] ──> [5. Commit + Push] ──> [6. PR a dev] ──> [7. Merge + Cierre + Higiene]
-```
+## Ceremonia y Modo de Ejecución
+- **N1:** Inline solo si es **1 tarea trivial (<= 5–6 turnos)**; en lotes (`2+`) o mayor recorrido, usar subagente acotado. **Vía rápida en vivo (UI/In-Game):** tras editar en la rama efímera y pasar tests locales, avisar al usuario para probar en vivo antes de documentar/empaquetar/abrir PR.
+- **N2:** Issue completa + validación `adr-manager` antes de codificar.
 
-### Paso 1: Ingesta o Creación de la Issue
-- **Precondición:** Este flujo solo se ejecuta ante una orden explícita de implementación. Si el usuario planteó un bug, idea o mejora sin ordenar implementación, usar el skill `issue-refiner` y detenerse tras crear la(s) issue(s).
-- **Si la Issue ya existe:** Leer su especificación con `gh issue view <id>` (incluyendo sus metadatos de cabecera `**Ceremony:**` y `**Model:**` si están presentes).
-- **Si la tarea surge en el chat con orden explícita de implementación inmediata y aún no tiene Issue:**
-  1. Redactar el cuerpo en `.issue_body` usando la herramienta nativa de escritura de archivos, incluyendo siempre en la cabecera los metadatos planos (según la tabla canónica de `skills/issue-refiner/SKILL.md`, sin depender de GitHub Labels):
-     ```markdown
-     **Ceremony:** <N1|N2>
-     **Model:** <fast|balanced|deep> (<Modelo Concreto>)
-     ```
-     - Para **N1**: Descripción concisa del cambio y criterio de verificación.
-     - Para **N2**: Secciones `### Contexto / Problema`, `### Objetivos Técnicos` y `### Criterios de Aceptación`.
-  2. Crear la Issue con GitHub CLI (llamada individual sin `&&` para conservar el *prefix-match*):
-     ```bash
-     gh issue create --title "<tipo>(<alcance>): <descripción>" --body-file .issue_body
-     ```
-  3. Limpiar el archivo temporal en el paso local siguiente (`rm -f .issue_body`).
-  4. *(Opcional - Tablero Projects v2)*: Si el repositorio utiliza un tablero central y no tiene auto-add activo, indexar con `gh project item-add <project_number> --owner @me --url <issue_url>` (usando `.repo-config.json` si existiera).
+## Checklist E2E (`1 -> 7`)
+1. **Issue:**
+   - Existente: `gh issue view <id>` *(prohibido repetir `gh issue view`, `git fetch` o `git status` en subagente PM si ya recibió el cuerpo y `pre-task`)*.
+   - Nueva N1: `gh issue create --title "<tipo>(<alcance>): <desc>" --body "**Ceremony:** N1\n**Model:** fast (Gemini 4 Hydrogen Medium)\n\n<Desc y verificación>"`.
+   - Nueva N2 / extensa: escribir `.issue_body` (`**Ceremony:**`, `**Model:**`, `### Contexto / Problema`, `### Objetivos Técnicos`, `### Criterios de Aceptación`), `gh issue create --title "..." --body-file .issue_body`, y `rm -f .issue_body`.
+2. **Rama desde `dev`** *(omitir si PM ejecutó `pre-task`)*:
+   - `git fetch --prune origin`
+   - `git switch --no-track -c <feat|fix>/issue-<id>-<slug> origin/dev`
+3. **Diseño / ADR (solo N2):** Aplicar `adr-manager` antes de editar código (omitir en N1 o enfoque ya acordado).
+4. **Código y Verificación Local:**
+   - **Lectura guiada por alcance:** si la Issue lista los módulos afectados, leer inicialmente solo esos archivos (`rg -n`/`grep -rn` puntual para referencias cruzadas) y diferir locales secundarios y `README`/manuales al momento de editarlos.
+   - Editar con `edit_file`. Si aplica ADR `accepted`, agregar `# Ref: docs/adr/NNNN-...` (o `-- Ref:` / `// Ref:`).
+   - Todo `feat`/`fix` en repo con `tests/` debe agregar/actualizar al menos un test dirigido (o justificar `No-Test-Reason: <motivo>` en el PR).
+   - Ejecutar **tras la última edición** en prioridad: `./scripts/check.sh` > `make check` > `./build.sh check` > runners nativos, observando la salida real.
+5. **Commit y Push:**
+   - Si el repo versiona artefactos entregables (`x.y.z`), ejecutar bump de patch (p. ej. `./scripts/bump-version.sh --only-if-packaged`) antes del commit.
+   - `git add <rutas> && git commit -m "<tipo>(<alcance>): <desc>"` *(usar `.commit_msg` + `-F` solo si es multilínea complejo; agrupar limpiezas locales como `rm -f .commit_msg` o `git status` con el comando local contiguo para evitar turnos sueltos)*.
+   - `git push -u origin <rama>`
+6. **PR a `dev`:**
+   - N1 simple: `gh pr create --base dev --title "..." --body "### Resumen de Cambios\n- ...\n\n### Verificación\n- \`<cmd>\`: exit \`<code>\` — <resumen>\n\nCloses #<id>"`.
+   - N2 / extenso: escribir `.pr_body` (incluyendo obligatoriamente `### Verificación` o `### Verification`, y `No-Test-Reason:` si aplica), `gh pr create --base dev --title "..." --body-file .pr_body`, y agrupar `rm -f .issue_body .commit_msg .pr_body` / `git status` con el comando local contiguo.
+   - Esperar confirmación del usuario para mergear, salvo riesgo real o pedido explícito (Paso 6.5).
+6.5. **Auditoría Pre-Merge (`pr-reviewer` — solo riesgo real o pedido explícito):**
+   - Confirmar primero que el cuerpo del PR cumpla la política (`### Verificación` / `### Verification`) y que `pr-policy` no haya fallado antes de invocar `pr-reviewer`.
+   - Activar **únicamente** ante cambios de arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto (no por conteo de archivos/líneas).
+   - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; paridad con `**Model:**` de la Issue: `Model: "flash"` si la Issue es `fast`, e `"inherit"` solo si declara `balanced` o `deep`).
+   - Si `REQUEST_CHANGES`: corregir y re-auditar **el delta reutilizando el mismo subagente vía `send_message`** (escalar `fast -> balanced` solo si rebota). Si `APPROVE`: reportar y esperar confirmación (en `/goal` continuar).
+7. **Merge y Cierre (tras aprobación del usuario):**
+   - Si existe `.github/workflows/check.yml`, validar `gh pr checks <pr_id>` (*fail-loud*: abortar si vacío, pendiente o fallido).
+   - Llamadas individuales de red: `gh pr merge <pr_id> --squash --delete-branch`, `gh issue close <issue_id> --reason completed`, `git pull --prune --ff-only`. Agrupar limpiezas y cambios locales (`git switch dev`, `git branch -D <rama>`, `rm -f .issue_body .commit_msg .pr_body`, `git status`) con el comando local contiguo.
 
-### Paso 2: Aislamiento en Rama Efímera desde `dev`
-1. Sincronizar referencias remotas (llamada individual):
-   ```bash
-   git fetch --prune origin
-   ```
-2. Crear la rama efímera desacoplada directamente desde `origin/dev` (y aprovechar para borrar `.issue_body` si quedó del paso anterior):
-   ```bash
-   git switch --no-track -c <feat|fix>/issue-<id>-<slug> origin/dev
-   ```
-
-### Paso 3: Planificación y ADR (Solo N2)
-- Si la tarea implica decisiones de arquitectura, esquemas de persistencia o contratos entre módulos, aplicar el skill `adr-manager` (consultar `docs/adr/` y acordar el diseño con el usuario antes de escribir código).
-- En tareas N1 o cuando el usuario ya dio una orden ejecutiva directa tras acordar el enfoque en el chat, pasar directo al Paso 4.
-
-### Paso 4: Desarrollo y Verificación Local
-- Implementar los cambios utilizando las herramientas nativas de archivos (`edit_file` para archivos existentes).
-- Si se implementó un ADR, incluir el comentario de trazabilidad (`-- Ref: docs/adr/NNNN-...` en Lua o `# Ref: docs/adr/NNNN-...` en Python) y asegurar que su estado esté en `status: accepted`.
-- Ejecutar el entrypoint estándar de verificación del proyecto **después de la última edición** en orden de prioridad:
-  1. `./scripts/check.sh`
-  2. `make check`
-  3. `./build.sh check`
-  4. Runners nativos / linters del proyecto (`pytest`, `luajit tests/run.lua`, linters MCP, etc.)
-  y confirmar con la salida real observada que todas las comprobaciones pasen sin errores (prohibido dar una verificación por aprobada sin salida real observada tras el último cambio).
-
-### Paso 5: Commit Atómico y Push
-1. Agregar explícitamente los archivos modificados (evitar `git add .` a ciegas para no subir archivos residuales):
-   ```bash
-   git add <ruta1> <ruta2>
-   ```
-2. Escribir el mensaje Conventional Commits en `.commit_msg` mediante herramientas nativas de archivos y ejecutar el commit local:
-   ```bash
-   git commit -F .commit_msg
-   ```
-3. Publicar la rama en el remoto (llamada individual sin `&&`):
-   ```bash
-   git push -u origin <nombre-de-rama>
-   ```
-
-### Paso 6: Apertura del Pull Request hacia `dev`
-1. Escribir el resumen técnico en `.pr_body` incluyendo la referencia de cierre `Closes #<id>`:
-   ```markdown
-   ### Resumen de Cambios
-   - [Detalle conciso de lo implementado]
-
-   ### Verificación
-   - `<comando exacto>`: exit `<code>` — <conteo/resumen real de tests o linters>
-
-   Closes #<id>
-   ```
-2. Crear el Pull Request apuntando explícitamente a la base `dev` (llamada individual sin `&&`):
-   ```bash
-   gh pr create --base dev --title "<tipo>(<alcance>): <descripción>" --body-file .pr_body
-   ```
-3. Limpiar los archivos temporales locales (`rm -f .issue_body .commit_msg .pr_body`).
-4. En tareas **N1** (fuera de `/goal`), reportar al usuario el enlace al PR y aguardar su confirmación para fusionar.
-
-### Paso 6.5: Auditoría Pre-Merge (`pr-reviewer`) — Solo N2 y `/goal`
-Si la tarea es **N2** o se está ejecutando bajo **`/goal`**, antes de dar el PR por listo para merge:
-1. **Delegar en Subagente Limpio y Acotado:** Definir (si no existe en la sesión) un subagente específico mediante `define_subagent` (`Name: "pr-staff-reviewer"`, `EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`) en lugar de `TypeName: "self"` —los reviewers no requieren herramientas MCP ni subagentes, lo que recorta el piso estático de tokens por turno— e invocarlo con `invoke_subagent` (`TypeName: "pr-staff-reviewer"`, `Role: "PR Staff Reviewer"`, ajustando `Model` según el perfil de la tarea definido en `skills/issue-refiner/SKILL.md`: `"inherit"` para `fast` si la sesión ya corre en *Hydrogen Medium* o `"flash"` si corre en un modelo superior, `"inherit"` en sesión `balanced`, y `"pro"` o `"inherit"` para `deep`, evitando variantes *Orchestrator*) con contexto fresco (para evitar sesgo de autor), pasándole el path/repo y el número de PR recién creado, e instruyéndolo a leer y ejecutar el skill `pr-reviewer` publicando el review automáticamente en GitHub.
-2. **Si el veredicto es `REQUEST_CHANGES`:**
-   - Corregir los hallazgos `BLOCKER`, hacer commit y `git push` en la misma rama efímera, y volver a lanzar la auditoría hasta obtener `APPROVE` (si un blocker requiere decisión de diseño/arquitectura del usuario y no estás en `/goal`, consultar al usuario). Si la implementación fue ejecutada por un subagente `fast` y rebota en `pr-reviewer`, escalar automáticamente a `balanced` (*Gemini 4 Carbon Medium*) para resolver los hallazgos.
-3. **Si el veredicto es `APPROVE`:**
-   - **En tarea N2 normal:** Reportar al usuario el enlace del PR junto con el resumen del review publicado y **esperar su confirmación** para ejecutar el Paso 7 (Merge).
-   - **En ejecución `/goal`:** Continuar autónomamente sin detenerse a preguntar (ejecutar Paso 7 si el goal incluye integrar a `dev` o avanzar a la siguiente tarea).
-
-### Paso 7: Merge a `dev`, Cierre de Issue e Higiene Local
-Cuando el usuario apruebe el PR (*"aprobado, mergeá"*, *"mergealo"*):
-1. **Gate de CI previo al merge (llamada individual si existe `.github/workflows/check.yml`):**
-   <!-- Ref: docs/adr/0002-gate-ci-servidor-y-fail-loud-cliente.md -->
-   Si el repositorio define `.github/workflows/check.yml`, validar explícitamente el estado de los checks antes de fusionar (comportamiento *fail-loud*: si la salida está vacía por condición de carrera, pendiente o fallida, **abortar** el merge y reportar el estado):
-   ```bash
-   gh pr checks <pr_id>
-   ```
-2. **Squash Merge y borrado de rama remota (llamada individual):**
-   ```bash
-   gh pr merge <pr_id> --squash --delete-branch
-   ```
-3. **Cierre garantizado de la Issue (llamada individual):**
-   Dado que en GitHub `Closes #<id>` solo cierra automáticamente el ticket cuando el PR apunta a la *Default Branch* del repositorio, cerrar explícitamente la Issue si sigue abierta para mantener el backlog al día:
-   ```bash
-   gh issue close <issue_id> --reason completed
-   ```
-4. **Higiene local nativa (volver a `dev` limpia):**
-   ```bash
-   git switch dev
-   ```
-   ```bash
-   git pull --prune --ff-only
-   ```
-   ```bash
-   git branch -D <rama-efimera>
-   ```
-
----
-
-## 3. Promoción Estable (`dev` -> `main`), Escenarios Especiales y Recuperación
-
-Para el procedimiento completo de **Release (`dev` -> `main` + Tag SemVer)**, aprovisionamiento inicial de repositorios, atención de observaciones en Code Review, cierre de spikes de investigación sin código o rollbacks de emergencia, consultar [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
+## Releases, Rollback y Casos Especiales
+Para promoción `dev -> main` + Tag SemVer, aprovisionamiento inicial, observaciones de Code Review, spikes sin código y rollbacks: [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
