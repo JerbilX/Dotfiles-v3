@@ -25,6 +25,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
    - `git switch --no-track -c <feat|fix>/issue-<id>-<slug> origin/dev`
 3. **Diseño / ADR (solo N2):** Aplicar `adr-manager` antes de editar código (omitir en N1 o enfoque ya acordado).
 4. **Código y Verificación Local:**
+   - **Delegación a OpenCode (opcional, `opencode-delegate`):** Si la tarea se delega a OpenCode (`ADR-0003`), activar `opencode-delegate` sobre esta rama. **Exclusión de edición concurrente:** Antigravity NO edita archivos mientras OpenCode esté ejecutando; al terminar, retoma el control para auditar el `diff`, correr los checks locales de forma independiente y publicar el veredicto en la Issue.
    - **Lectura guiada por alcance:** si la Issue lista los módulos afectados, leer inicialmente solo esos archivos (`rg -n`/`grep -rn` puntual para referencias cruzadas) y diferir locales secundarios y `README`/manuales al momento de editarlos.
    - Editar con `edit_file`. Si aplica ADR `accepted`, agregar `# Ref: docs/adr/NNNN-...` (o `-- Ref:` / `// Ref:`).
    - Todo `feat`/`fix` en repo con `tests/` debe agregar/actualizar al menos un test dirigido (o justificar `No-Test-Reason: <motivo>` en el PR).
