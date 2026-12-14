@@ -9,6 +9,7 @@
 - **Modularidad y Separación de Responsabilidades:** Mantener bajo acoplamiento y alta cohesión entre datos/estado, lógica de dominio y presentación/UI.
 - **Verificación Automatizada Primero:** Validar todo cambio con las herramientas del workspace (tests unitarios, linters o scripts) antes de abrir PR o dar una tarea por terminada.
 - **Craft de Código (`root-cause-coding`):** Activar el skill `root-cause-coding` al escribir, refactorizar o debuggear código (no activar en consultas `N0` ni refinamiento de backlog).
+- **Higiene Epistémica (Afirmaciones No Verificadas):** Si una respuesta incluye datos externos o volátiles no verificados con herramientas en la sesión (versiones, flags de CLI, compatibilidad, APIs o procedimientos externos), distinguir brevemente qué fue verificado en el entorno/documentación vs. qué proviene de conocimiento general potencialmente desactualizado, indicando qué validar antes de aplicarlo (sin formato rígido ni advertencias en respuestas ya verificadas contra código, tests o herramientas del workspace).
 
 ## 3. Gobernanza de Decisiones (`adr-manager`)
 - Documentar en `docs/adr/` mediante el skill `adr-manager` decisiones de arquitectura, persistencia/estado, librerías/protocolos y contratos entre módulos (no bugfixes ni refactors locales).
