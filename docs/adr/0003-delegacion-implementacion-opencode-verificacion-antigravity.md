@@ -54,3 +54,11 @@ Opción elegida: **"Opción 3: Delegación acotada a OpenCode vía wrapper sobre
   * **Rotación de modelos gratuitos:** Los identificadores gratuitos (`*-free`) pueden cambiar o depreciarse, exigiendo actualización periódica en la configuración.
   * **Límites de uso (rate limits):** Cuotas diarias o por minuto en tiers gratuitos pueden interrumpir delegaciones largas y disparar el gate humano (`continuar`, `esperar` o `frenar`) antes de consumir cuota de Antigravity.
   * **Privacidad:** El uso de proveedores/modelos gratuitos externos implica considerar la exposición del código; restringir la delegación a repositorios públicos o código no sensible salvo acuerdo explícito.
+
+### Evaluación de Respaldo Local (Fase 7, #89)
+* **Runtime evaluado y elegido:** **Ollama** (daemon nativo systemd en Linux, API OpenAI-compatible en `127.0.0.1:11434`, sin overhead de GUI). Descartados **LM Studio**, **Jan** y **GPT4All** (overhead Electron, orientación a chat o soporte limitado de *tool-calling* en GPU), así como **Cherry Studio**, **Moose** y **QV.AC** (clientes de chat sin ejecución agéntica sobre repositorios).
+* **Benchmark sobre piloto (`Combat-Heroes#3`, RTX 5070 Ti 16 GB VRAM / 32 GB RAM):**
+  * **Línea base (`opencode/deepseek-v4.1-flash-free`):** Aprobado en **1 ronda** (`8 tests OK` en `python3 -m unittest`).
+  * **`ollama/qwen2.5-coder:latest` (7B, 4.7 GB):** Falló en ronda 1 (`37s`, `0` archivos editados) — emitió la llamada a herramienta como JSON en texto plano sin activar el protocolo de *tool-calling*.
+  * **`ollama/qwen2.5-coder:14b` (14B, 9.0 GB):** Falló en ronda 1 (`10s`, `0` archivos editados) — incluso con `tool_call: true` y `num_ctx: 16384`, emitió `{"name": "shell", ...}` como texto plano sin etiquetas `<tool_call>`.
+* **Decisión:** **Descartar por ahora** el uso de modelos locales 7B–14B como proveedor fallback de `dev`/`analyst` en OpenCode, manteniendo el **gate humano** (`continuar` / `esperar` / `frenar`) y la resolución **`paid` / `free` (`#96`)**. Se conserva **Ollama** como único runtime de referencia ante una eventual reevaluación con modelos de mayor porte o soporte nativo de *tool-calling*.
