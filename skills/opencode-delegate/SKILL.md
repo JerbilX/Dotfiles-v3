@@ -70,14 +70,14 @@ opencode run --standalone --agent dev --session issue-<id> --title "Issue #<id>"
 
 ## 5. Verificación Independiente de Antigravity
 Al terminar OpenCode, Antigravity retoma el control y verifica de forma independiente:
-1. **Inspección de cambios:** Revisar `git status` y `git diff` contra cada criterio de aceptación, `root-cause-coding` y los ADRs vigentes.
+1. **Inspección de cambios y estándar Staff:** Revisar `git status` y `git diff` contra cada criterio de aceptación, `root-cause-coding` y los ADRs vigentes, evaluando explícitamente **diseño, modularidad, escalabilidad y mantenibilidad** al nivel del orquestador (no aprobar código que solo pasa tests si presenta diseño mediocre, acoplamiento innecesario o baja escalabilidad).
 2. **Ejecución propia de checks:** Correr localmente los tests/linters del repositorio (`./scripts/check.sh`, `make check`, etc.) tras la última edición, sin confiar únicamente en el reporte de OpenCode.
-3. **Auditoría por riesgo:** Si hay riesgo real (arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto), ejecutar `pr-reviewer` según `issue-driven-workflow` Paso 6.5.
+3. **Auditoría por riesgo:** Si hay riesgo real (arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto), ejecutar `pr-reviewer` según `issue-driven-workflow` Paso 6.5 (preservando `Model: "inherit"` si la sesión principal corre en `>= balanced`).
 
 ---
 
 ## 6. Rondas de Corrección (Máx. 3) y Gate Humano
-- Si la verificación falla, enviar únicamente el delta concreto (archivo, error observado y criterio incumplido) reutilizando la misma sesión:
+- Si la verificación falla (por tests, criterios de aceptación, `root-cause-coding` o **calidad de diseño, modularidad, escalabilidad o mantenibilidad**), enviar únicamente el delta concreto (archivo, error u observación arquitectónica y criterio incumplido) reutilizando la misma sesión:
   ```bash
   opencode run --standalone --agent dev --session <session_id> "Corrección ronda <N>/3: <detalle puntual y comando de verificación>"
   ```
