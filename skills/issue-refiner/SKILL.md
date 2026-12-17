@@ -29,6 +29,7 @@ Protocolo canónico para transformar comentarios, reportes de bugs, observacione
 2. Verificar títulos en `docs/adr/` (si existe en el repositorio) y leer solo un ADR concreto si impacta directamente en el alcance, para respetar decisiones `accepted` y no reabrir opciones `rejected`.
 3. Consultar el backlog abierto con `gh issue list --state open --limit 20` (llamada individual) para evitar duplicados o detectar si conviene ampliar o relacionar una issue existente.
 4. Evaluar granularidad: determinar si el pedido corresponde a **1 issue atómica** o si conviene dividirlo en **varias issues independientes**, pensadas para ser ejecutadas limpiamente luego mediante `"dame al PM"` / `project-manager`.
+5. Si existe `$GEMINI_CONFIG_DIR/ECOSYSTEM_MAP.md` (por defecto `~/.gemini/config/ECOSYSTEM_MAP.md`) y tiene entradas activas (filas no comentadas), verificar si el alcance toca contratos o repositorios acoplados para alertar impactos cruzados.
 
 ### Paso 2: Entrevista Enfocada (Gate 1: Preguntas)
 - Formular únicamente preguntas de alto valor que el código no resuelva (alcance funcional, casos borde, criterios de aceptación, división en issues o necesidad de ADR).
@@ -48,7 +49,7 @@ Protocolo canónico para transformar comentarios, reportes de bugs, observacione
 | `deep` | *Neon High / Pro* | `"pro"` (o `"inherit"` si la sesión ya corre en `deep`) | Exclusivamente para coordinación/estado multi-actor o multi-cliente, rediseño estructural de protocolos/ADRs de transporte o debugging crítico sin causa raíz conocida. |
 
   - **Desacople `Ceremony != Model`:** El nivel de ceremonia (`N1` vs `N2`, volumen de archivos o necesidad de `pr-reviewer`) **no** determina el modelo. Tareas largas pero mecánicas son `N2` con perfil `fast`.
-  - **Contexto / Alcance:** módulos afectados y si actualiza o se relaciona con alguna issue abierta.
+  - **Contexto / Alcance:** módulos afectados, si actualiza o se relaciona con alguna issue abierta, y posibles impactos cruzados detectados en `ECOSYSTEM_MAP.md` (si aplica).
   - **Criterios de aceptación:** lista breve y verificable. Siempre que la Issue modifique código, scripts, configuración o templates verificables, incluir como último ítem obligatorio `- [ ] Verificación: <comando, test o smoke check>` (no aplica a cambios puramente documentales o de prosa).
 - Pedir confirmación explícita al Arquitecto (*"¿Confirmás que cree esta(s) issue(s) así, o ajustamos algo?"*) y **esperar su respuesta**.
 

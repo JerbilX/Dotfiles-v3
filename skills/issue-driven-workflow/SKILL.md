@@ -30,6 +30,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
    - Editar con `edit_file`. Si aplica ADR `accepted`, agregar `# Ref: docs/adr/NNNN-...` (o `-- Ref:` / `// Ref:`).
    - Todo `feat`/`fix` en repo con `tests/` debe agregar/actualizar al menos un test dirigido (o justificar `No-Test-Reason: <motivo>` en el PR).
    - Ejecutar **tras la última edición** en prioridad: `./scripts/check.sh` > `make check` > `./build.sh check` > runners nativos, observando la salida real.
+   - **Impacto Cruzado (opcional):** Antes de cerrar cambios o abrir PR, si existe `$GEMINI_CONFIG_DIR/ECOSYSTEM_MAP.md` (por defecto `~/.gemini/config/ECOSYSTEM_MAP.md`) con entradas activas (filas no comentadas) que coincidan con el repositorio o rutas modificadas, alertar al Arquitecto y registrar los repositorios impactados en el PR.
 5. **Commit y Push:**
    - Si el repo versiona artefactos entregables (`x.y.z`), ejecutar bump de patch (p. ej. `./scripts/bump-version.sh --only-if-packaged`) antes del commit.
    - `git add <rutas> && git commit -m "<tipo>(<alcance>): <desc>"` *(usar `.commit_msg` + `-F` solo si es multilínea complejo; agrupar limpiezas locales como `rm -f .commit_msg` o `git status` con el comando local contiguo para evitar turnos sueltos)*.
