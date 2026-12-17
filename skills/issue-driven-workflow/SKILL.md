@@ -47,6 +47,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
 7. **Merge y Cierre (tras aprobación del usuario):**
    - Si existe `.github/workflows/check.yml`, validar `gh pr checks <pr_id>` (*fail-loud*: abortar si vacío, pendiente o fallido).
    - Llamadas individuales de red: `gh pr merge <pr_id> --squash --delete-branch`, `gh issue close <issue_id> --reason completed`, `git pull --prune --ff-only`. Agrupar limpiezas y cambios locales (`git switch dev`, `git branch -D <rama>`, `rm -f .issue_body .commit_msg .pr_body`, `git status`) con el comando local contiguo.
+   - **Seguimiento Post-Merge de Impacto Cruzado (opcional):** Si el PR mergeado declaró Impacto Cruzado según `$GEMINI_CONFIG_DIR/ECOSYSTEM_MAP.md`, tras cerrar la Issue el agente debe ejecutar o proponer explícitamente al Arquitecto la verificación/sincronización en el repositorio destino conforme a la columna `"Acción Requerida"` (manteniendo la frontera de `ADR-0004` sin acoplar scripts ni CI públicos a repositorios privados locales).
 
 ## Releases, Rollback y Casos Especiales
 Para promoción `dev -> main` + Tag SemVer, aprovisionamiento inicial, observaciones de Code Review, spikes sin código y rollbacks: [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
