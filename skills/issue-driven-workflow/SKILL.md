@@ -25,10 +25,12 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
    - `git switch --no-track -c <feat|fix>/issue-<id>-<slug> origin/dev`
 3. **Diseño / ADR (solo N2):** Aplicar `adr-manager` antes de editar código (omitir en N1 o enfoque ya acordado).
 4. **Código y Verificación Local:**
+   - **Delegación a OpenCode (opcional, `opencode-delegate`):** Si la tarea se delega a OpenCode (`ADR-0003`), activar `opencode-delegate` sobre esta rama. **Exclusión de edición concurrente:** Antigravity NO edita archivos mientras OpenCode esté ejecutando; al terminar, retoma el control para auditar el `diff`, correr los checks locales de forma independiente y publicar el veredicto en la Issue.
    - **Lectura guiada por alcance:** si la Issue lista los módulos afectados, leer inicialmente solo esos archivos (`rg -n`/`grep -rn` puntual para referencias cruzadas) y diferir locales secundarios y `README`/manuales al momento de editarlos.
    - Editar con `edit_file`. Si aplica ADR `accepted`, agregar `# Ref: docs/adr/NNNN-...` (o `-- Ref:` / `// Ref:`).
    - Todo `feat`/`fix` en repo con `tests/` debe agregar/actualizar al menos un test dirigido (o justificar `No-Test-Reason: <motivo>` en el PR).
    - Ejecutar **tras la última edición** en prioridad: `./scripts/check.sh` > `make check` > `./build.sh check` > runners nativos, observando la salida real.
+   - **Impacto Cruzado (opcional):** Antes de cerrar cambios o abrir PR, si existe `$GEMINI_CONFIG_DIR/ECOSYSTEM_MAP.md` (por defecto `~/.gemini/config/ECOSYSTEM_MAP.md`) con entradas activas (filas no comentadas) que coincidan con el repositorio o rutas modificadas, alertar al Arquitecto y registrar los repositorios impactados en el PR.
 5. **Commit y Push:**
    - Si el repo versiona artefactos entregables (`x.y.z`), ejecutar bump de patch (p. ej. `./scripts/bump-version.sh --only-if-packaged`) antes del commit.
    - `git add <rutas> && git commit -m "<tipo>(<alcance>): <desc>"` *(usar `.commit_msg` + `-F` solo si es multilínea complejo; agrupar limpiezas locales como `rm -f .commit_msg` o `git status` con el comando local contiguo para evitar turnos sueltos)*.
@@ -45,6 +47,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
 7. **Merge y Cierre (tras aprobación del usuario):**
    - Si existe `.github/workflows/check.yml`, validar `gh pr checks <pr_id>` (*fail-loud*: abortar si vacío, pendiente o fallido).
    - Llamadas individuales de red: `gh pr merge <pr_id> --squash --delete-branch`, `gh issue close <issue_id> --reason completed`, `git pull --prune --ff-only`. Agrupar limpiezas y cambios locales (`git switch dev`, `git branch -D <rama>`, `rm -f .issue_body .commit_msg .pr_body`, `git status`) con el comando local contiguo.
+   - **Seguimiento Post-Merge de Impacto Cruzado (opcional):** Si el PR mergeado declaró Impacto Cruzado según `$GEMINI_CONFIG_DIR/ECOSYSTEM_MAP.md`, tras cerrar la Issue el agente debe ejecutar o proponer explícitamente al Arquitecto la verificación/sincronización en el repositorio destino conforme a la columna `"Acción Requerida"` (manteniendo la frontera de `ADR-0004` sin acoplar scripts ni CI públicos a repositorios privados locales).
 
 ## Releases, Rollback y Casos Especiales
 Para promoción `dev -> main` + Tag SemVer, aprovisionamiento inicial, observaciones de Code Review, spikes sin código y rollbacks: [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
