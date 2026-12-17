@@ -1,7 +1,7 @@
 {
   "paid": {
-    "dev": "opencode/deepseek-v4.1-flash",
-    "analyst": "opencode/deepseek-v4.1-flash"
+    "dev": "opencode-go/deepseek-v4.1-flash",
+    "analyst": "opencode-go/deepseek-v4.1-flash"
   },
   "free": {
     "dev": "opencode/deepseek-v4.1-flash-free",

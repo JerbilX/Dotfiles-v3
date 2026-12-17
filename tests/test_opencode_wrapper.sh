@@ -70,11 +70,11 @@ assert_eq "ARGV:run --model opencode/muse-ember-1.1-free --agent analyst inspect
     "$("$FAKE_BIN_DIR/opencode" run --agent analyst inspect)" "free analyst resolution"
 
 # 3. Paid tier detection and agent resolution
-export MOCK_MODELS=$'opencode/deepseek-v4.1-flash\nopencode/deepseek-v4.1-flash-free\nopencode/muse-ember-1.1-free'
+export MOCK_MODELS=$'opencode-go/deepseek-v4.1-flash\nopencode/deepseek-v4.1-flash-free\nopencode/muse-ember-1.1-free'
 assert_eq "paid" "$("$FAKE_BIN_DIR/opencode" --active-tier)" "active-tier paid"
-assert_eq "ARGV:run --model opencode/deepseek-v4.1-flash --agent dev hello" \
+assert_eq "ARGV:run --model opencode-go/deepseek-v4.1-flash --agent dev hello" \
     "$("$FAKE_BIN_DIR/opencode" run --agent dev hello)" "paid dev resolution"
-assert_eq "ARGV:run --model opencode/deepseek-v4.1-flash --agent analyst inspect" \
+assert_eq "ARGV:run --model opencode-go/deepseek-v4.1-flash --agent analyst inspect" \
     "$("$FAKE_BIN_DIR/opencode" run --agent analyst inspect)" "paid analyst resolution"
 
 # 4. Explicit --model / -m respected
@@ -85,7 +85,7 @@ assert_eq "ARGV:run --agent=analyst -m=custom/other inspect" \
 
 # 5. --format json stdout integrity
 json_out="$("$FAKE_BIN_DIR/opencode" run --agent dev --format json hello)"
-python3 -c 'import json, sys; data = json.loads(sys.argv[1]); assert "--model opencode/deepseek-v4.1-flash" in data["argv"]' "$json_out"
+python3 -c 'import json, sys; data = json.loads(sys.argv[1]); assert "--model opencode-go/deepseek-v4.1-flash" in data["argv"]' "$json_out"
 
 # 6. Fail-loud when models.json is missing
 if OPENCODE_MODELS_FILE="$TMP_DIR/nonexistent.json" "$FAKE_BIN_DIR/opencode" --active-tier >/dev/null 2>"$TMP_DIR/err.log"; then
