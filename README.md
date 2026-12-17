@@ -36,15 +36,21 @@ Repositorio público de configuración declarativa, skills universales de gobern
 ```text
 Dotfiles-v3/
 ├── bin/
-│   └── opencode                      # Wrapper al opencode-cli más nuevo del Flatpak
+│   └── opencode                      # Wrapper al opencode-cli más nuevo del Flatpak y resolución de tiers
 ├── bootstrap.sh                      # Aprovisionamiento idempotente (~/.gemini/config, ~/.local/bin, ~/.config/opencode)
 ├── config/
 │   ├── GEMINI.md                     # Núcleo ejecutivo global 100% agnóstico de stack
+│   ├── opencode-models.json          # Tabla declarativa de tiers paid/free para OpenCode
 │   ├── opencode.json                 # Config declarativa de OpenCode (agentes dev/analyst, permisos, skills)
 │   └── skills.json                   # Registro declarativo nativo de skills globales (~/)
 ├── docs/
-│   └── adr/
-│       └── 0001-arquitectura-declarativa-multi-dominio.md
+│   ├── ROADMAP.md                    # Plan de evolución por hitos (Milestones)
+│   ├── adr/
+│   │   ├── 0001-arquitectura-declarativa-multi-dominio.md
+│   │   ├── 0002-gate-ci-servidor-y-fail-loud-cliente.md
+│   │   ├── 0003-delegacion-implementacion-opencode-verificacion-antigravity.md
+│   │   └── 0004-frontera-motor-publico-mapa-ecosistema-local.md
+│   └── audits/                       # Auditorías técnicas y de consumo de tokens
 ├── plugins/
 │   └── eso-addon-suite/              # Plugin de dominio para The Elder Scrolls Online (EsoUI)
 │       ├── plugin.json               # Manifiesto del plugin
@@ -56,22 +62,34 @@ Dotfiles-v3/
 │                   ├── build-and-packaging.md
 │                   ├── esoui-baertram-compliance.md
 │                   └── lua-architecture.md
+├── scripts/
+│   └── check.sh                      # Validación local (bash -n, JSON, frontmatter SKILL.md y tests)
 ├── skills/
 │   ├── adr-manager/                  # Gestión nativa de ADRs (estándar MADR / adr-tools)
 │   │   ├── SKILL.md
 │   │   └── resources/
 │   │       └── template.md
+│   ├── issue-driven-workflow/        # Ciclo Git (dev -> main + SemVer Tags) y trazabilidad por Issues
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       └── operations-and-recovery.md
 │   ├── issue-refiner/                # Refinamiento de backlog por defecto (análisis + preguntas + borrador)
 │   │   └── SKILL.md
-│   └── issue-driven-workflow/        # Ciclo Git (dev -> main + SemVer Tags) y trazabilidad por Issues
-│       ├── SKILL.md
-│       └── references/
-│           └── operations-and-recovery.md
-└── templates/
-    ├── plugins.json.example          # Ejemplo base de activación selectiva de plugins por proyecto
-    └── eso-addon/
-        └── .agents/
-            └── plugins.json          # Plantilla lista para proyectos de addons de ESO
+│   ├── opencode-delegate/            # Delegación de implementación a OpenCode desde rama de Issue
+│   │   └── SKILL.md
+│   └── root-cause-coding/            # Estándares de código, errores fail-loud y debugging de causa raíz
+│       └── SKILL.md
+├── templates/
+│   ├── ECOSYSTEM_MAP.md              # Plantilla del mapa local de ecosistemas
+│   ├── plugins.json.example          # Ejemplo base de activación selectiva de plugins por proyecto
+│   ├── eso-addon/
+│   │   └── .agents/
+│   │       └── plugins.json          # Plantilla lista para proyectos de addons de ESO
+│   └── repo-base/
+│       └── scripts/
+│           └── check.sh              # Plantilla de gate local para nuevos repositorios
+└── tests/
+    └── test_opencode_wrapper.sh      # Tests unitarios del wrapper bin/opencode
 ```
 
 ---
