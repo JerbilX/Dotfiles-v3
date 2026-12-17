@@ -62,3 +62,12 @@ Opción elegida: **"Opción 3: Delegación acotada a OpenCode vía wrapper sobre
   * **`ollama/qwen2.5-coder:latest` (7B, 4.7 GB):** Falló en ronda 1 (`37s`, `0` archivos editados) — emitió la llamada a herramienta como JSON en texto plano sin activar el protocolo de *tool-calling*.
   * **`ollama/qwen2.5-coder:14b` (14B, 9.0 GB):** Falló en ronda 1 (`10s`, `0` archivos editados) — incluso con `tool_call: true` y `num_ctx: 16384`, emitió `{"name": "shell", ...}` como texto plano sin etiquetas `<tool_call>`.
 * **Decisión:** **Descartar por ahora** el uso de modelos locales 7B–14B como proveedor fallback de `dev`/`analyst` en OpenCode, manteniendo el **gate humano** (`continuar` / `esperar` / `frenar`) y la resolución **`paid` / `free` (`#96`)**. Se conserva **Ollama** como único runtime de referencia ante una eventual reevaluación con modelos de mayor porte o soporte nativo de *tool-calling*.
+
+### Resolución Dinámica de Modelos y Política de Privacidad (`paid` / `free`, #96)
+* **Tabla declarativa (`config/opencode-models.json`):** `bootstrap.sh` despliega la tabla `paid` / `free` en `~/.config/opencode/models.json`.
+* **Resolución en `bin/opencode`:**
+  * `opencode --active-tier` consulta `opencode-cli models` y devuelve `paid` si los modelos pagos declarados están disponibles, o `free` en caso contrario.
+  * `opencode run --agent <dev|analyst>` inyecta automáticamente `--model <modelo_resuelto>` salvo que se pase `--model`/`-m` explícito, manteniendo intacto `stdout` (incluido `--format json`).
+* **Política de privacidad por perfil:**
+  * **`paid`:** Los repositorios privados quedan habilitados automáticamente para delegación.
+  * **`free`:** La delegación permanece restringida a repositorios públicos o código no sensible salvo acuerdo explícito del Arquitecto.

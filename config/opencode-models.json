@@ -1,0 +1,10 @@
+{
+  "paid": {
+    "dev": "opencode/deepseek-v4.1-flash",
+    "analyst": "opencode/deepseek-v4.1-flash"
+  },
+  "free": {
+    "dev": "opencode/deepseek-v4.1-flash-free",
+    "analyst": "opencode/muse-ember-1.1-free"
+  }
+}
