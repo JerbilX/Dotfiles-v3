@@ -3,6 +3,7 @@
 set -euo pipefail
 
 CLI_ROOT="${OPENCODE_CLI_ROOT:-$HOME/.var/app/ai.opencode.opencode/config/ai.opencode.desktop/cli}"
+MODELS_FILE="${OPENCODE_MODELS_FILE:-${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/models.json}"
 
 if [ ! -d "$CLI_ROOT" ]; then
     echo "[opencode-wrapper] ERROR: OpenCode CLI directory not found at '$CLI_ROOT'." >&2
@@ -16,6 +17,106 @@ if [ -z "$latest_cli" ] || [ ! -x "$latest_cli" ]; then
     echo "[opencode-wrapper] ERROR: No executable 'opencode-cli' found under '$CLI_ROOT'." >&2
     echo "[opencode-wrapper] Expected '<version>/opencode-cli'. Launch the OpenCode desktop app once or check your Flatpak installation." >&2
     exit 1
+fi
+
+resolve_tier_and_model() {
+    local agent_name="${1:-}"
+    if [ ! -f "$MODELS_FILE" ]; then
+        echo "[opencode-wrapper] ERROR: Models mapping file not found at '$MODELS_FILE'. Run ./bootstrap.sh first." >&2
+        return 1
+    fi
+
+    local available_models
+    if ! available_models="$("$latest_cli" models)"; then
+        echo "[opencode-wrapper] ERROR: Failed to query available models via '$latest_cli models'." >&2
+        return 1
+    fi
+
+    python3 - "$MODELS_FILE" "$agent_name" "$available_models" <<'PY'
+import json
+import sys
+
+models_file, agent_name, available_raw = sys.argv[1:4]
+
+with open(models_file, encoding="utf-8") as f:
+    table = json.load(f)
+
+if not isinstance(table, dict) or not isinstance(table.get("paid"), dict) or not isinstance(table.get("free"), dict):
+    print(f"[opencode-wrapper] ERROR: Invalid models table in '{models_file}': expected 'paid' and 'free' objects.", file=sys.stderr)
+    sys.exit(1)
+
+paid_map = table["paid"]
+free_map = table["free"]
+if not paid_map:
+    print(f"[opencode-wrapper] ERROR: Empty 'paid' tier mapping in '{models_file}'.", file=sys.stderr)
+    sys.exit(1)
+
+available = {line.strip() for line in available_raw.splitlines() if line.strip()}
+tier = "paid" if all(model in available for model in paid_map.values()) else "free"
+
+if not agent_name:
+    print(tier)
+    sys.exit(0)
+
+tier_map = table[tier]
+if agent_name not in tier_map:
+    # Unmanaged agent: signal empty model so caller passes through without --model injection.
+    sys.exit(0)
+
+model = tier_map[agent_name]
+if not isinstance(model, str) or not model:
+    print(f"[opencode-wrapper] ERROR: Invalid model for agent '{agent_name}' in tier '{tier}' ({models_file}).", file=sys.stderr)
+    sys.exit(1)
+
+print(model)
+PY
+}
+
+if [ "${1:-}" = "--active-tier" ]; then
+    if [ "$#" -ne 1 ]; then
+        echo "[opencode-wrapper] ERROR: --active-tier does not accept additional arguments." >&2
+        exit 1
+    fi
+    resolve_tier_and_model ""
+    exit 0
+fi
+
+if [ "${1:-}" = "run" ]; then
+    has_explicit_model=0
+    target_agent=""
+    args=("$@")
+    i=1
+    while [ "$i" -lt "${#args[@]}" ]; do
+        arg="${args[$i]}"
+        case "$arg" in
+            --model|-m)
+                has_explicit_model=1
+                i=$((i + 2))
+                continue
+                ;;
+            --model=*|-m=*)
+                has_explicit_model=1
+                ;;
+            --agent)
+                if [ $((i + 1)) -lt "${#args[@]}" ]; then
+                    target_agent="${args[$((i + 1))]}"
+                    i=$((i + 2))
+                    continue
+                fi
+                ;;
+            --agent=*)
+                target_agent="${arg#--agent=}"
+                ;;
+        esac
+        i=$((i + 1))
+    done
+
+    if [ "$has_explicit_model" -eq 0 ] && [ -n "$target_agent" ]; then
+        resolved_model="$(resolve_tier_and_model "$target_agent")"
+        if [ -n "$resolved_model" ]; then
+            exec "$latest_cli" "$1" --model "$resolved_model" "${@:2}"
+        fi
+    fi
 fi
 
 exec "$latest_cli" "$@"

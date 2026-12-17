@@ -10,13 +10,15 @@ Protocolo de delegación acotada hacia OpenCode (`--standalone`) con Antigravity
 
 > [!IMPORTANT]
 > **Exclusión mutua de edición:** Mientras OpenCode esté corriendo, Antigravity **no edita ningún archivo** del repositorio.
-> **Modelos parametrizados:** Los modelos de `dev` y `analyst` viven en `config/opencode.json`. Nunca fijar IDs de modelo en este skill ni pasar `--model` salvo instrucción explícita del Arquitecto.
+> **Modelos parametrizados:** Los modelos base de `dev` y `analyst` viven en `config/opencode.json` y sus equivalencias `paid` / `free` en `config/opencode-models.json`. `bin/opencode` resuelve `--model` dinámicamente según `opencode --active-tier` (`paid` si los modelos pagos están habilitados en `opencode-cli models`; `free` en caso contrario). Nunca fijar IDs de modelo en este skill ni pasar `--model` manualmente salvo instrucción explícita del Arquitecto.
 
 ---
 
 ## 1. Precondiciones
 1. **Rama lista:** Antigravity ya creó la rama efímera de la Issue desde `origin/dev` (`feat/issue-<id>-<slug>` o `fix/issue-<id>-<slug>`).
-2. **Privacidad:** El repositorio es público o no contiene código sensible (salvo acuerdo explícito del Arquitecto).
+2. **Privacidad (`paid` vs `free`):** Consultar `opencode --active-tier`:
+   - En perfil `paid`: los repositorios privados están **permitidos automáticamente**.
+   - En perfil `free`: restringir la delegación a repositorios públicos o código no sensible (salvo acuerdo explícito del Arquitecto).
 3. **Prohibiciones a OpenCode:** `git commit`, `git push`, `gh` CLI y escritura fuera del repositorio activo están denegados por configuración y por orden de trabajo.
 
 ---

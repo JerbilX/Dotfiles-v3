@@ -62,6 +62,16 @@ then
     errors=$((errors + 1))
 fi
 
+if [ -d "$REPO_ROOT/tests" ]; then
+    echo "[check] Running test scripts in tests/..."
+    while IFS= read -r -d '' test_file; do
+        if ! "$test_file"; then
+            echo "[check] ERROR: Test failed: $test_file" >&2
+            errors=$((errors + 1))
+        fi
+    done < <(find "$REPO_ROOT/tests" -name "test_*.sh" -type f -print0)
+fi
+
 if [ "$errors" -ne 0 ]; then
     echo "[check] FAILED with $errors error(s)." >&2
     exit 1
