@@ -4,6 +4,9 @@
 .pr_body
 .issue_comment
 
+# Local machine overrides
+config/skills.local.json
+
 # OS and editor artifacts
 .DS_Store
 *.swp

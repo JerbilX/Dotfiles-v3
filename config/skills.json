@@ -1,16 +1,19 @@
 {
   "entries": [
     {
-      "path": "~/Proyectos-IA-V3/Dotfiles-v3/skills"
+      "path": "./skills"
     },
     {
-      "path": "~/Proyectos-IA-V3/Codebase-Auditor-Agent/skill"
+      "path": "../Codebase-Auditor-Agent/skill",
+      "optional": true
     },
     {
-      "path": "~/Proyectos-IA-V3/PR-Reviewer-Agent/skill"
+      "path": "../PR-Reviewer-Agent/skill",
+      "optional": true
     },
     {
-      "path": "~/Proyectos-IA-V3/Project-Manager-Agent/skill"
+      "path": "../Project-Manager-Agent/skill",
+      "optional": true
     }
   ]
 }

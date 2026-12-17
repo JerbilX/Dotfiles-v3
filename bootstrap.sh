@@ -24,10 +24,71 @@ fi
 
 # 3. Install declarative global configuration files
 #    Note: Antigravity's Language Server (fs.ParseAbsolutePath) does not expand
-#    tilde (~/) in JSON config paths, so we keep ~/ portable in Git and expand
-#    it to $HOME/ when provisioning ~/.gemini/config/skills.json.
+#    tilde (~/) in JSON config paths, so we resolve REPO_ROOT and $HOME into
+#    absolute paths when provisioning ~/.gemini/config/skills.json.
 install -m 0644 "$REPO_ROOT/config/GEMINI.md" "$CONFIG_DIR/GEMINI.md"
-sed "s|\"~/|\"$HOME/|g" "$REPO_ROOT/config/skills.json" > "$CONFIG_DIR/skills.json"
+
+SKILLS_LOCAL_FILE="${SKILLS_LOCAL_FILE:-$REPO_ROOT/config/skills.local.json}"
+python3 - "$REPO_ROOT" "$REPO_ROOT/config/skills.json" "$SKILLS_LOCAL_FILE" "$CONFIG_DIR/skills.json" <<'PY'
+import json
+import os
+import sys
+
+repo_root, base_file, local_file, out_file = sys.argv[1:5]
+home_dir = os.path.expanduser("~")
+
+
+def resolve_path(raw_path: str) -> str:
+    if raw_path.startswith("~/"):
+        expanded = os.path.join(home_dir, raw_path[2:])
+    elif raw_path == "~":
+        expanded = home_dir
+    elif os.path.isabs(raw_path):
+        expanded = raw_path
+    else:
+        expanded = os.path.join(repo_root, raw_path)
+    return os.path.realpath(expanded)
+
+
+def load_entries(path: str) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
+        raise ValueError(f"Invalid skills manifest schema in {path}: expected object with 'entries' list")
+    return data["entries"]
+
+
+resolved_entries = []
+seen_paths = set()
+
+
+def append_entries(path: str, default_optional: bool = False) -> None:
+    for entry in load_entries(path):
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
+            raise ValueError(f"Invalid entry in {path}: {entry!r}")
+        optional = entry.get("optional", default_optional)
+        if not isinstance(optional, bool):
+            raise ValueError(f"Invalid 'optional' flag in {path}: {entry!r}")
+        resolved = resolve_path(entry["path"])
+        if not os.path.isdir(resolved):
+            if optional:
+                print(f"[bootstrap] Skipping missing optional skill path: {resolved}", file=sys.stderr)
+                continue
+            raise FileNotFoundError(f"Required skill directory not found: {resolved} (from {path})")
+        if resolved not in seen_paths:
+            seen_paths.add(resolved)
+            clean_entry = {k: v for k, v in entry.items() if k != "optional"}
+            resolved_entries.append({**clean_entry, "path": resolved})
+
+
+append_entries(base_file, default_optional=False)
+if os.path.isfile(local_file):
+    append_entries(local_file, default_optional=True)
+
+with open(out_file, "w", encoding="utf-8") as f:
+    json.dump({"entries": resolved_entries}, f, indent=2)
+    f.write("\n")
+PY
 chmod 0644 "$CONFIG_DIR/skills.json"
 
 # 4. Install OpenCode Flatpak CLI wrapper and declarative config (ADR-0003)
