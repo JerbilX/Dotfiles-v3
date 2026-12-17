@@ -61,27 +61,29 @@ def load_entries(path: str) -> list[dict]:
 resolved_entries = []
 seen_paths = set()
 
-for entry in load_entries(base_file):
-    if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
-        raise ValueError(f"Invalid entry in {base_file}: {entry!r}")
-    resolved = resolve_path(entry["path"])
-    if not os.path.isdir(resolved):
-        raise FileNotFoundError(f"Required skill directory not found: {resolved} (from {base_file})")
-    if resolved not in seen_paths:
-        seen_paths.add(resolved)
-        resolved_entries.append({**entry, "path": resolved})
 
-if os.path.isfile(local_file):
-    for entry in load_entries(local_file):
+def append_entries(path: str, default_optional: bool = False) -> None:
+    for entry in load_entries(path):
         if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
-            raise ValueError(f"Invalid entry in {local_file}: {entry!r}")
+            raise ValueError(f"Invalid entry in {path}: {entry!r}")
+        optional = entry.get("optional", default_optional)
+        if not isinstance(optional, bool):
+            raise ValueError(f"Invalid 'optional' flag in {path}: {entry!r}")
         resolved = resolve_path(entry["path"])
         if not os.path.isdir(resolved):
-            print(f"[bootstrap] Skipping missing optional skill path: {resolved}", file=sys.stderr)
-            continue
+            if optional:
+                print(f"[bootstrap] Skipping missing optional skill path: {resolved}", file=sys.stderr)
+                continue
+            raise FileNotFoundError(f"Required skill directory not found: {resolved} (from {path})")
         if resolved not in seen_paths:
             seen_paths.add(resolved)
-            resolved_entries.append({**entry, "path": resolved})
+            clean_entry = {k: v for k, v in entry.items() if k != "optional"}
+            resolved_entries.append({**clean_entry, "path": resolved})
+
+
+append_entries(base_file, default_optional=False)
+if os.path.isfile(local_file):
+    append_entries(local_file, default_optional=True)
 
 with open(out_file, "w", encoding="utf-8") as f:
     json.dump({"entries": resolved_entries}, f, indent=2)

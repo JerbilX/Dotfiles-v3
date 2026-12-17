@@ -2,6 +2,18 @@
   "entries": [
     {
       "path": "./skills"
+    },
+    {
+      "path": "../Codebase-Auditor-Agent/skill",
+      "optional": true
+    },
+    {
+      "path": "../PR-Reviewer-Agent/skill",
+      "optional": true
+    },
+    {
+      "path": "../Project-Manager-Agent/skill",
+      "optional": true
     }
   ]
 }
