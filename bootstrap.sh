@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Ref: docs/adr/0001-arquitectura-declarativa-multi-dominio.md
+# Ref: docs/adr/0004-frontera-motor-publico-mapa-ecosistema-local.md
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -27,6 +28,13 @@ fi
 #    tilde (~/) in JSON config paths, so we resolve REPO_ROOT and $HOME into
 #    absolute paths when provisioning ~/.gemini/config/skills.json.
 install -m 0644 "$REPO_ROOT/config/GEMINI.md" "$CONFIG_DIR/GEMINI.md"
+
+if [ ! -f "$CONFIG_DIR/ECOSYSTEM_MAP.md" ]; then
+    install -m 0644 "$REPO_ROOT/templates/ECOSYSTEM_MAP.md" "$CONFIG_DIR/ECOSYSTEM_MAP.md"
+    echo "[bootstrap] Initialized $CONFIG_DIR/ECOSYSTEM_MAP.md from template"
+else
+    echo "[bootstrap] Preserved existing $CONFIG_DIR/ECOSYSTEM_MAP.md"
+fi
 
 SKILLS_LOCAL_FILE="${SKILLS_LOCAL_FILE:-$REPO_ROOT/config/skills.local.json}"
 python3 - "$REPO_ROOT" "$REPO_ROOT/config/skills.json" "$SKILLS_LOCAL_FILE" "$CONFIG_DIR/skills.json" <<'PY'
