@@ -18,7 +18,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
 ## Checklist E2E (`1 -> 7`)
 1. **Issue:**
    - Existente: `gh issue view <id>` *(prohibido repetir `gh issue view`, `git fetch` o `git status` en subagente PM si ya recibió el cuerpo y `pre-task`)*.
-   - Nueva N1: `gh issue create --title "<tipo>(<alcance>): <desc>" --body "**Ceremony:** N1\n**Model:** fast (Gemini 4 Hydrogen Medium)\n\n<Desc y verificación>"`.
+   - Nueva N1: `gh issue create --title "<tipo>(<alcance>): <desc>" --body "**Ceremony:** N1\n**Model:** fast (Gemini Helium Medium)\n\n<Desc y verificación>"`.
    - Nueva N2 / extensa: escribir `.issue_body` (`**Ceremony:**`, `**Model:**`, `### Contexto / Problema`, `### Objetivos Técnicos`, `### Criterios de Aceptación`), `gh issue create --title "..." --body-file .issue_body`, y `rm -f .issue_body`.
 2. **Rama desde `dev`** *(omitir si PM ejecutó `pre-task`)*:
    - `git fetch --prune origin`
