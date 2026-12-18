@@ -72,7 +72,7 @@ opencode run --standalone --agent dev --session issue-<id> --title "Issue #<id>"
 Al terminar OpenCode, Antigravity retoma el control y verifica de forma independiente:
 1. **Inspección de cambios y estándar Staff:** Revisar `git status` y `git diff` contra cada criterio de aceptación, `root-cause-coding` y los ADRs vigentes, evaluando explícitamente **diseño, modularidad, escalabilidad y mantenibilidad** al nivel del orquestador (no aprobar código que solo pasa tests si presenta diseño mediocre, acoplamiento innecesario o baja escalabilidad).
 2. **Ejecución propia de checks:** Correr localmente los tests/linters del repositorio (`./scripts/check.sh`, `make check`, etc.) tras la última edición, sin confiar únicamente en el reporte de OpenCode.
-3. **Auditoría por riesgo:** Si hay riesgo real (arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto), ejecutar `pr-reviewer` según `issue-driven-workflow` Paso 6.5 (preservando `Model: "inherit"` si la sesión principal corre en `>= balanced`).
+3. **Auditoría por riesgo:** Si hay riesgo real (arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto), ejecutar `pr-reviewer` según `issue-driven-workflow` Paso 6.5 usando el perfil base `fast` (`Model: "flash"`). Las revisiones con Carbon se centralizan en el gate opcional pre-release (`dev -> main`).
 
 ---
 
