@@ -49,5 +49,16 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
    - Llamadas individuales de red: `gh pr merge <pr_id> --squash --delete-branch`, `gh issue close <issue_id> --reason completed`, `git pull --prune --ff-only`. Agrupar limpiezas y cambios locales (`git switch dev`, `git branch -D <rama>`, `rm -f .issue_body .commit_msg .pr_body`, `git status`) con el comando local contiguo.
    - **Seguimiento Post-Merge de Impacto Cruzado (opcional):** Si el PR mergeado declaró Impacto Cruzado según `$GEMINI_CONFIG_DIR/ECOSYSTEM_MAP.md`, tras cerrar la Issue el agente debe ejecutar o proponer explícitamente al Arquitecto la verificación/sincronización en el repositorio destino conforme a la columna `"Acción Requerida"` (manteniendo la frontera de `ADR-0004` sin acoplar scripts ni CI públicos a repositorios privados locales).
 
+## Promoción `dev -> main`: Delta Previo y Revisión Opcional
+
+Al solicitar promover `dev -> main`, antes de abrir el Release PR:
+
+1. **Resumen del delta:** sincronizar `origin` y presentar al Arquitecto el resumen de `origin/main..origin/dev` (`git log --oneline origin/main..origin/dev` y `git diff --stat origin/main..origin/dev`).
+2. **Dos opciones explícitas:**
+   - **(1) Promover directo:** continuar con el procedimiento de Release PR y Tag SemVer.
+   - **(2) Revisión opcional en Carbon:** crear una conversación nueva mediante `ConversationService/CreateConversation` con `model: "gemini-4-carbon-medium"`, usando el `projectId` dinámico del proyecto actual (sin hardcodear IDs ni rutas; `ADR-0004`) y sin cambiar el selector de modelo de la UI. La revisión es de solo lectura sobre `origin/main..origin/dev` (y sobre el reporte de `codebase-auditor` si existe).
+3. **Carácter advisory:** la revisión en Carbon es informativa; no bloquea la promoción si el Arquitecto decide omitirla ni modifica el Release PR directo. Si se ejecuta, reportar su resultado antes de continuar.
+4. **Perfil de modelo:** este flujo respeta el baseline vigente del perfil `fast` sin acoplar su redacción a un nombre de modelo concreto.
+
 ## Releases, Rollback y Casos Especiales
 Para promoción `dev -> main` + Tag SemVer, aprovisionamiento inicial, observaciones de Code Review, spikes sin código y rollbacks: [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
