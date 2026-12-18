@@ -42,7 +42,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
 6.5. **Auditoría Pre-Merge (`pr-reviewer` — solo riesgo real o pedido explícito):**
    - Confirmar primero que el cuerpo del PR cumpla la política (`### Verificación` / `### Verification`) y que `pr-policy` no haya fallado antes de invocar `pr-reviewer`.
    - Activar **únicamente** ante cambios de arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto (no por conteo de archivos/líneas).
-   - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; paridad con `**Model:**` de la Issue: `Model: "flash"` si la Issue es `fast`, e `"inherit"` si declara `balanced` o `deep`). La verificación independiente de código delegado a OpenCode (`ADR-0003`) usa el perfil base `fast`; las revisiones con Carbon se centralizan en el gate opcional pre-release (`dev -> main`, ver sección siguiente).
+   - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; paridad con `**Model:**` de la Issue: `Model: "flash"` si la Issue es `fast`, e `"inherit"` si declara `balanced` o `deep`). La verificación independiente de código delegado a OpenCode (`ADR-0003`) usa el perfil base `fast` (salvo que la Issue declare `balanced` o `deep`, en cuyo caso prevalece la paridad con `**Model:**`); las revisiones con Carbon se centralizan en el gate opcional pre-release (`dev -> main`, ver sección siguiente).
    - Si `REQUEST_CHANGES`: corregir y re-auditar **el delta reutilizando el mismo subagente vía `send_message`** (escalar `fast -> balanced` solo si rebota). Si `APPROVE`: reportar y esperar confirmación (en `/goal` continuar).
 7. **Merge y Cierre (tras aprobación del usuario):**
    - Si existe `.github/workflows/check.yml`, validar `gh pr checks <pr_id>` (*fail-loud*: abortar si vacío, pendiente o fallido).
@@ -53,7 +53,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
 
 Al solicitar promover `dev -> main`, antes de abrir el Release PR:
 
-1. **Resumen del delta:** sincronizar `origin` y presentar al Arquitecto el resumen de `origin/main..origin/dev` (`git log --oneline origin/main..origin/dev` y `git diff --stat origin/main..origin/dev`).
+1. **Resumen del delta:** sincronizar `origin` (`git fetch --prune origin`) y presentar al Arquitecto el resumen de `origin/main..origin/dev` (`git log --oneline origin/main..origin/dev` y `git diff --stat origin/main..origin/dev`).
 2. **Dos opciones explícitas:**
    - **(1) Promover directo:** continuar con el procedimiento de Release PR y Tag SemVer.
    - **(2) Revisión opcional en Carbon:** crear una conversación nueva mediante `ConversationService/CreateConversation` con `model: "gemini-4-carbon-medium"`, usando el `projectId` dinámico del proyecto actual (sin hardcodear IDs ni rutas; `ADR-0004`) y sin cambiar el selector de modelo de la UI. La revisión es de solo lectura sobre `origin/main..origin/dev` (y sobre el reporte de `codebase-auditor` si existe).
