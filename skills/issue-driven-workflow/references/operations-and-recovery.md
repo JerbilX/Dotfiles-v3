@@ -82,7 +82,7 @@ Si el usuario desea comparar o restaurar el estado del proyecto a una versión e
 
 Cuando el usuario ordene promover los avances de `dev` a producción/estable (*"pasemos dev a main"*, *"saquemos release v0.1.0"*):
 
-1. **Verificación Previa:** Asegurar que `dev` esté sincronizada y con todas las validaciones en verde. Ver antes el gate de delta y revisión opcional en Carbon en [`SKILL.md`](../SKILL.md#promoción-dev---main-delta-previo-y-revisión-opcional).
+1. **Verificación Previa:** Asegurar que `dev` esté sincronizada y con todas las validaciones en verde. Ver antes el gate de delta y revisión opcional en perfil `balanced` en [`SKILL.md`](../SKILL.md#promoción-dev---main-delta-previo-y-revisión-opcional).
 2. **Bump de Versión de Release (`x.(y+1).0` / `(x+1).0.0`):** En repositorios con versionado de artefactos (convención `x.y.z` sin sufijo `-dev`), antes de abrir el Release PR `dev -> main` reiniciar `z = 0` e incrementar `y` en `1` (`x.(y+1).0`), o incrementar `x` en `1` con `y = 0, z = 0` (`(x+1).0.0`) si hubo *breaking changes* desde el último tag estable, commiteando el bump en `dev` antes de crear el PR.
 3. **Apertura del Release PR (`dev` -> `main`):**
    Redactar en `.pr_body` el resumen de las issues y cambios incluidos en la versión y abrir el PR hacia `main`:
