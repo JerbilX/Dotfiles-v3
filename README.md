@@ -26,6 +26,7 @@ Repositorio público de configuración declarativa, skills universales de gobern
 | [**`JerbilX/Codebase-Auditor-Agent`**](https://github.com/JerbilX/Codebase-Auditor-Agent) | CLI en Python y skill de solo lectura (`codebase-auditor`) para auditorías deterministas de deuda técnica, LOC, deriva arquitectónica y violaciones de ADRs. | Auto-registrado si está clonado junto a `Dotfiles-v3` (`optional: true`). |
 | [**`JerbilX/PR-Reviewer-Agent`**](https://github.com/JerbilX/PR-Reviewer-Agent) | CLI en Python y skill (`pr-reviewer`) para auditoría automatizada de Pull Requests con rúbrica Staff Software Engineer en GitHub. | Auto-registrado si está clonado junto a `Dotfiles-v3` (`optional: true`). |
 | [**`JerbilX/Project-Manager-Agent`**](https://github.com/JerbilX/Project-Manager-Agent) | CLI en Python (`pm-agent`) y skill (`project-manager`) para orquestación técnica de lotes de GitHub Issues extremo a extremo sobre `dev` con gates deterministas y aislamiento por subagentes. | Auto-registrado si está clonado junto a `Dotfiles-v3` (`optional: true`). |
+| [**`JerbilX/theVoid`**](https://github.com/JerbilX/theVoid) | CLI en Python (*stdlib-only* base + daemon Gateway opcional) y skill (`thevoid`) para operar servidores Discord de rol sobre REST API v10 con *Least-Privilege* y sincronización de espejos `[IC]`. | Auto-registrado si está clonado junto a `Dotfiles-v3` (`optional: true`). |
 | [**`JerbilX/eso-mcp-server`**](https://github.com/JerbilX/eso-mcp-server) | Servidor MCP especializado en la API oficial de *The Elder Scrolls Online* (**EsoUI**), código fuente de ZOS, texturas, sonidos, linting estático y empaquetado. | Empaquetado como servidor MCP dentro del plugin [`plugins/eso-addon-suite`](./plugins/eso-addon-suite/). |
 | [**`JerbilX/RPQuests`**](https://github.com/JerbilX/RPQuests) | Addon narrativo y de rol para *The Elder Scrolls Online* (**RPQuest**), consumidor de referencia del plugin `eso-addon-suite`. | Carga `eso-addon-suite` declarativamente mediante `.agents/plugins.json` (`include_only: ["eso-addon-suite"]`). |
 
@@ -102,7 +103,7 @@ Para sincronizar de forma idempotente `~/.gemini/config/` (`GEMINI.md`, `skills.
 ./bootstrap.sh
 ```
 
-Los agentes hermanos clonados junto a `Dotfiles-v3` (`Codebase-Auditor-Agent`, `PR-Reviewer-Agent`, `Project-Manager-Agent`) se detectan y registran **automáticamente** sin crear archivos adicionales.
+Los agentes hermanos clonados junto a `Dotfiles-v3` (`Codebase-Auditor-Agent`, `PR-Reviewer-Agent`, `Project-Manager-Agent`, `theVoid`) se detectan y registran **automáticamente** sin crear archivos adicionales.
 
 Si además querés sumar skills desde otra ubicación fuera de la carpeta padre, podés crear `config/skills.local.json` (ignorado por Git) o pasar `SKILLS_LOCAL_FILE=/ruta/archivo.json`:
 
