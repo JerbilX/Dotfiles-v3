@@ -14,6 +14,10 @@
     {
       "path": "../Project-Manager-Agent/skill",
       "optional": true
+    },
+    {
+      "path": "../theVoid/skill",
+      "optional": true
     }
   ]
 }

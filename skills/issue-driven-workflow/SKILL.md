@@ -18,7 +18,7 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
 ## Checklist E2E (`1 -> 7`)
 1. **Issue:**
    - Existente: `gh issue view <id>` *(prohibido repetir `gh issue view`, `git fetch` o `git status` en subagente PM si ya recibió el cuerpo y `pre-task`)*.
-   - Nueva N1: `gh issue create --title "<tipo>(<alcance>): <desc>" --body "**Ceremony:** N1\n**Model:** fast (Gemini 4 Hydrogen Medium)\n\n<Desc y verificación>"`.
+   - Nueva N1: `gh issue create --title "<tipo>(<alcance>): <desc>" --body "**Ceremony:** N1\n**Model:** fast (Gemini Helium Medium)\n\n<Desc y verificación>"`.
    - Nueva N2 / extensa: escribir `.issue_body` (`**Ceremony:**`, `**Model:**`, `### Contexto / Problema`, `### Objetivos Técnicos`, `### Criterios de Aceptación`), `gh issue create --title "..." --body-file .issue_body`, y `rm -f .issue_body`.
 2. **Rama desde `dev`** *(omitir si PM ejecutó `pre-task`)*:
    - `git fetch --prune origin`
@@ -42,12 +42,23 @@ Checklist operativo para ciclo de vida Git y trazabilidad por Issues (100% nativ
 6.5. **Auditoría Pre-Merge (`pr-reviewer` — solo riesgo real o pedido explícito):**
    - Confirmar primero que el cuerpo del PR cumpla la política (`### Verificación` / `### Verification`) y que `pr-policy` no haya fallado antes de invocar `pr-reviewer`.
    - Activar **únicamente** ante cambios de arquitectura, persistencia/esquemas, seguridad/protocolos o pedido del Arquitecto (no por conteo de archivos/líneas).
-   - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; paridad con `**Model:**` de la Issue: `Model: "flash"` si la Issue es `fast`, e `"inherit"` si declara `balanced` o `deep` — **excepción OpenCode:** al auditar código delegado a OpenCode, preservar `"inherit"` cuando la sesión principal corre en `>= balanced` sin degradar a `"flash"`).
+   - Definir/invocar subagente limpio `pr-staff-reviewer` (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`; prohibido `self`; paridad con `**Model:**` de la Issue según la tabla canónica de `skills/issue-refiner/SKILL.md`: `"inherit"` si la sesión ya corre en `fast` o `"flash"` si corre en un modelo superior cuando la Issue es `fast`, e `"inherit"` si declara `balanced` o `deep`). La verificación independiente de código delegado a OpenCode (`ADR-0003`) usa el perfil base `fast` (salvo que la Issue declare `balanced` o `deep`, en cuyo caso prevalece la paridad con `**Model:**`); las revisiones en perfil `balanced` se centralizan en el gate opcional pre-release (`dev -> main`, ver sección siguiente).
    - Si `REQUEST_CHANGES`: corregir y re-auditar **el delta reutilizando el mismo subagente vía `send_message`** (escalar `fast -> balanced` solo si rebota). Si `APPROVE`: reportar y esperar confirmación (en `/goal` continuar).
 7. **Merge y Cierre (tras aprobación del usuario):**
    - Si existe `.github/workflows/check.yml`, validar `gh pr checks <pr_id>` (*fail-loud*: abortar si vacío, pendiente o fallido).
    - Llamadas individuales de red: `gh pr merge <pr_id> --squash --delete-branch`, `gh issue close <issue_id> --reason completed`, `git pull --prune --ff-only`. Agrupar limpiezas y cambios locales (`git switch dev`, `git branch -D <rama>`, `rm -f .issue_body .commit_msg .pr_body`, `git status`) con el comando local contiguo.
    - **Seguimiento Post-Merge de Impacto Cruzado (opcional):** Si el PR mergeado declaró Impacto Cruzado según `$GEMINI_CONFIG_DIR/ECOSYSTEM_MAP.md`, tras cerrar la Issue el agente debe ejecutar o proponer explícitamente al Arquitecto la verificación/sincronización en el repositorio destino conforme a la columna `"Acción Requerida"` (manteniendo la frontera de `ADR-0004` sin acoplar scripts ni CI públicos a repositorios privados locales).
+
+## Promoción `dev -> main`: Delta Previo y Revisión Opcional
+
+Al solicitar promover `dev -> main`, antes de abrir el Release PR:
+
+1. **Resumen del delta:** sincronizar `origin` (`git fetch --prune origin`) y presentar al Arquitecto el resumen de `origin/main..origin/dev` (`git log --oneline origin/main..origin/dev` y `git diff --stat origin/main..origin/dev`).
+2. **Dos opciones explícitas:**
+   - **(1) Promover directo:** continuar con el procedimiento de Release PR y Tag SemVer.
+   - **(2) Revisión opcional en perfil `balanced`:** crear una conversación nueva siguiendo el skill nativo `conversations` (`ConversationService/CreateConversation`) con `$ANTIGRAVITY_PROJECT_ID` (sin hardcodear IDs ni rutas; `ADR-0004`) y el parámetro `model` correspondiente al perfil `balanced` en la tabla canónica de [`skills/issue-refiner/SKILL.md`](../issue-refiner/SKILL.md), sin cambiar el selector de modelo de la UI. La revisión es de solo lectura sobre `origin/main..origin/dev` (y sobre el reporte de `codebase-auditor` si existe).
+3. **Carácter advisory:** la revisión en perfil `balanced` es informativa; no bloquea la promoción si el Arquitecto decide omitirla ni modifica el Release PR directo. Si se ejecuta, reportar su resultado antes de continuar.
+4. **Desacople de modelos:** este flujo referencia únicamente perfiles abstractos (`fast` / `balanced`) delegando los identificadores concretos en [`skills/issue-refiner/SKILL.md`](../issue-refiner/SKILL.md).
 
 ## Releases, Rollback y Casos Especiales
 Para promoción `dev -> main` + Tag SemVer, aprovisionamiento inicial, observaciones de Code Review, spikes sin código y rollbacks: [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
