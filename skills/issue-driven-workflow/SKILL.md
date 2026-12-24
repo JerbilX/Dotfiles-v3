@@ -60,5 +60,12 @@ Al solicitar promover `dev -> main`, antes de abrir el Release PR:
 3. **Carácter advisory:** la revisión en perfil `balanced` es informativa; no bloquea la promoción si el Arquitecto decide omitirla ni modifica el Release PR directo. Si se ejecuta, reportar su resultado antes de continuar.
 4. **Desacople de modelos:** este flujo referencia únicamente perfiles abstractos (`fast` / `balanced`) delegando los identificadores concretos en [`skills/issue-refiner/SKILL.md`](../issue-refiner/SKILL.md).
 
+## Estándar de Workflows en Repositorios (`main` + `dev`)
+Durante la inicialización o bootstrap de un repositorio, verificar que cumpla este estándar mínimo:
+- **Ramas:** `main` como rama por defecto e integración en `dev`.
+- **`.github/workflows/check.yml`:** CI adaptado al stack del repo (con permisos mínimos de solo lectura), requerido para habilitar `gh pr checks` y `pm-agent land --wait`.
+- **`.github/workflows/close-issues-on-dev.yml`:** copiado desde la plantilla canónica [`resources/close-issues-on-dev.yml`](./resources/close-issues-on-dev.yml) (`pull_request: types: [closed]` en `branches: [dev]`, `permissions: issues: write`, `actions/github-script@v7`). Mantenerlo separado de `check.yml` por principio de mínimo privilegio.
+- Si falta cualquiera de los dos workflows en un repo existente, proponer o crear una Issue para incorporarlos.
+
 ## Releases, Rollback y Casos Especiales
 Para promoción `dev -> main` + Tag SemVer, aprovisionamiento inicial, observaciones de Code Review, spikes sin código y rollbacks: [`references/operations-and-recovery.md`](./references/operations-and-recovery.md).
