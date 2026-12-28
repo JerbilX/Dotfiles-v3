@@ -33,7 +33,7 @@ Protocolo canónico para transformar comentarios, reportes de bugs, observacione
 
 ### Paso 2: Entrevista Enfocada (Gate 1: Preguntas)
 - Formular únicamente preguntas de alto valor que el código no resuelva (alcance funcional, casos borde, criterios de aceptación, división en issues o necesidad de ADR).
-- Usar `ask_question` para decisiones con opciones claras (colocando la opción recomendada primero con el prefijo `(Recommended)`), o una lista numerada breve con una propuesta concreta por punto si son preguntas abiertas.
+- Presentar **siempre** las preguntas y opciones directamente en el texto como una lista numerada en Markdown (no usar `ask_question`, porque el modelo puede cerrar el turno tras `:` sin emitir la *tool call*). Para decisiones cerradas, colocar la opción recomendada primero con el prefijo `(Recomendada)`; para preguntas abiertas, incluir una propuesta concreta por punto.
 - Si tras analizar el código no quedan ambigüedades reales, omitir las preguntas y pasar directamente al Paso 3 resumiendo lo verificado.
 
 ### Paso 3: Borrador y Confirmación Explícita (Gate 2: Antes de crear)
