@@ -57,12 +57,14 @@ Dotfiles-v3/
 │       ├── plugin.json               # Manifiesto del plugin
 │       ├── mcp_config.json           # Conexión declarativa a eso-mcp-server
 │       └── skills/
-│           └── eso-addon-development/
-│               ├── SKILL.md
-│               └── references/
-│                   ├── build-and-packaging.md
-│                   ├── esoui-baertram-compliance.md
-│                   └── lua-architecture.md
+│           ├── eso-addon-development/
+│           │   ├── SKILL.md
+│           │   └── references/
+│           │       ├── build-and-packaging.md
+│           │       ├── esoui-baertram-compliance.md
+│           │       └── lua-architecture.md
+│           └── eso-ui-refiner/
+│               └── SKILL.md
 ├── scripts/
 │   └── check.sh                      # Validación local (bash -n, JSON, frontmatter SKILL.md y tests)
 ├── skills/
