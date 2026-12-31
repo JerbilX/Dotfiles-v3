@@ -16,8 +16,8 @@ Flujo estandarizado para analizar, simplificar e implementar mejoras de interfaz
 ## 1. Contrato de Autonomía (Excepción acotada a `issue-refiner`)
 
 Al activarse con **`"refinar la UI"`** (o un pedido equivalente sobre la UI de un addon ESO):
-- **Aislamiento reversible:** Trabaja todo bajo **una única épica** de referencia y **una única rama dedicada** desde `dev` (`feat/issue-<epic>-ui-reorganization`). Si ya existe una rama/épica de UI activa en la sesión, reutilízala sin abrir nuevas.
-- **Cero fricción por sub-issues:** No frenes para confirmar tickets individuales ni crear una Issue por cada ajuste visual. Referencia la épica en los commits (`(#<epic>)`).
+- **Aislamiento reversible (épica viva):** Cada addon mantiene **una única épica de UI abierta** (solo se cierra al finalizar el proyecto). Si ya existe una épica de UI abierta, reutilízala; cada ronda de `"refinar la UI"` abre una rama nueva desde `dev` (`feat/issue-<epic>-ui-<slug>`), o reutiliza la rama activa si la ronda sigue en curso.
+- **Cero fricción por sub-issues ni spam en la épica:** No frenes para confirmar tickets individuales ni vuelques comentarios largos en la épica durante las iteraciones. Los detalles intermedios viven en los commits (`(#<epic>)`) y el resumen completo en el **PR de la ronda**.
 - **Preguntas mínimas:** Pregunta **únicamente** ante ambigüedades reales de dominio o diseño que bloqueen la implementación. En el resto, toma la decisión más simple y clara para que el usuario la valide in-game.
 - **Foco estricto en UI:** Si durante el análisis detectas problemas de arquitectura, límites de datos o automatizaciones backend, **no los mezcles** en la rama de UI; repórtalos brevemente como propuestas de Issues separadas.
 
@@ -33,8 +33,8 @@ Al activarse con **`"refinar la UI"`** (o un pedido equivalente sobre la UI de u
    - Haz commit (Conventional Commits en inglés, referenciando `(#<epic>)`) y push a la rama de UI.
 5. **Devolución corta para prueba in-game:** Indica en pocas líneas qué probar con `/reloadui` y qué hallazgos fuera de alcance quedaron anotados aparte. No empaquetes `.zip` ni abras PR en cada iteración.
 6. **Loop de corrección en vivo:** Cada ajuste que pida el usuario tras probar se aplica directo sobre la misma rama (con la misma validación y push) hasta uno de estos dos cierres:
-   - **Aprobado:** preparar PR/merge a `dev` según `issue-driven-workflow`.
-   - **Descartado:** eliminar o cerrar la rama/épica sin haber afectado `dev`.
+   - **Aprobado:** abrir PR a `dev` usando **`Refs #<epic>`** (nunca `Closes #<epic>`, para mantener la épica viva). Tras el merge y borrado de la rama, agregar **una sola línea/resumen breve** en la épica linkeando el PR.
+   - **Descartado:** eliminar la rama sin mergear y dejar **una sola línea** en la épica indicando qué se probó y por qué se descartó.
 
 ---
 
